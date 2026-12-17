@@ -199,7 +199,7 @@ background:radial-gradient(circle at 85% 15%,#fff6d6 0,transparent 38%),radial-g
   <div class="card">
     <div class="pomo">
       <div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2c14e"/><stop offset="1" stop-color="#f3a6b8"/></linearGradient></defs><circle class="bgc" cx="100" cy="100" r="88"/><circle class="fg" id="pRing" cx="100" cy="100" r="88" stroke-dasharray="552.9" stroke-dashoffset="0"/></svg>
-        <div class="c"><b class="dot" id="pTime">25:00</b><span id="pMode">Foco</span></div></div>
+        <div class="c"><b class="dot" id="pTime">50:00</b><span id="pMode">Foco</span></div></div>
       <div style="display:flex;flex-direction:column;gap:12px;width:100%">
         <label class="f">Matéria<select id="pSubj"></select></label>
         <div class="chips" id="pModes"></div>
@@ -567,7 +567,7 @@ function put(k,v){if(v===undefined)delete S[k];else S[k]=v;lsSave();pend.add(k);
 const day=d=>S["d_"+d]||{};
 function setDay(d,f,v){const o={...day(d)};if(v===""||v==null||(typeof v==="number"&&isNaN(v)))delete o[f];else o[f]=v;put("d_"+d,o)}
 const DEFSUBJ=["Ética","Constitucional","Administrativo","Civil","Processo Civil","Penal","Processo Penal","Trabalho","Processo do Trabalho","Empresarial","Tributário","Direitos Humanos","ECA","Consumidor","Ambiental","Filosofia do Direito","Português","Raciocínio lógico","Legislação PGE-RJ"];
-const cfg=()=>({name:"Maria",water:4,quit:"2026-12-07",cig:"",pack:"",pomo:25,brk:5,lbrk:15,ver:"NVT",goal:"",subj:DEFSUBJ,...(S.cfg||{})});
+const cfg=()=>({name:"Maria",water:4,quit:"2026-12-07",cig:"",pack:"",pomo:50,brk:5,lbrk:15,ver:"NVT",goal:"",subj:DEFSUBJ,...(S.cfg||{})});
 const setCfg=(f,v)=>put("cfg",{...(S.cfg||{}),[f]:v});
 /* ===== Sincronização entre aparelhos (servidor do site) ===== */
 const SY={key:null,T:{},dirty:new Set(),tm:null,busy:false,ok:false,last:0};
@@ -664,7 +664,7 @@ function qDay(d){let n=0,a=0;const q=day(d).q||{};Object.values(q).forEach(([x,y
 /* ========== POMODORO ========== */
 const pomo={mode:"foco",run:false,left:null,last:0,acc:0,cycles:0};
 let actx=null;
-const dur=m=>{const c=cfg();return (m==="foco"?num(c.pomo)||25:m==="pausa"?num(c.brk)||5:num(c.lbrk)||15)*60};
+const dur=m=>{const c=cfg();return (m==="foco"?num(c.pomo)||50:m==="pausa"?num(c.brk)||5:num(c.lbrk)||15)*60};
 function beep(){try{if(!actx)return;[0,.25,.5].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.18,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+t+.2);o.connect(g).connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.22)})}catch(e){}}
 function flush(){if(pomo.acc>=1){const s=Math.floor(pomo.acc);addStudy(today(),$("#pSubj").value||subjects()[0],s);pomo.acc-=s}}
 function tick(){
@@ -733,7 +733,7 @@ let wkOff=0;
 R.estudos=()=>{
   const t=today(),subs=subjects();
   fillSel("#pSubj",subs);fillSel("#qSubj",subs);fillSel("#mSubj",subs);
-  $("#pModes").innerHTML=[["foco","Foco "+(num(cfg().pomo)||25)],["pausa","Pausa "+(num(cfg().brk)||5)],["longa","Longa "+(num(cfg().lbrk)||15)]].map(([k,n])=>`<button class="chip ${pomo.mode===k?"on":""}" data-m="${k}">${n} min</button>`).join("");
+  $("#pModes").innerHTML=[["foco","Foco "+(num(cfg().pomo)||50)],["pausa","Pausa "+(num(cfg().brk)||5)],["longa","Longa "+(num(cfg().lbrk)||15)]].map(([k,n])=>`<button class="chip ${pomo.mode===k?"on":""}" data-m="${k}">${n} min</button>`).join("");
   drawPomo();
   $("#pInfo").textContent=`Hoje: ${hm(studySec(t))} de estudo · ${pomo.cycles} pomodoros nesta sessão. A cada 4 focos vem uma pausa longa.`;
   const q=day(t).q||{},oq=qDay(t);
