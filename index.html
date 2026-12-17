@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Minha vida">
+<meta name="theme-color" content="#e9e7e3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Minha vida 2027</title>
+<meta name="claude:search" content="Aplicativo pessoal de controle de estudos, saúde, fé e finanças para 2027. Tem pomodoro que soma o tempo de estudo por matéria, contagem de questões, cronograma de estudo para o Exame de Ordem com questões reais e folha de respostas, registro de treinos, água, sono, peso, medidas e dias sem fumar, plano de leitura da Bíblia em um ano com provérbio do dia, diário com marca-texto e registro de jejuns, um Vade Mecum com as leis da OAB e artigos guardados com grifo, metas e controle de dinheiro guardado. Visual claro com vidro fosco, degradês dourados e rosados, títulos com serifa e números em matriz de pontos, como um painel de produtividade.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@600;800&family=Instrument+Serif:ital@0;1&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9e7e3,#121110);--card:light-dark(#f8f7f4,#1c1a18);--glass:light-dark(rgba(255,255,255,.62),rgba(34,31,29,.66));
+--ink:light-dark(#171614,#f2efe9);--mute:light-dark(#6b665f,#a9a299);--line:light-dark(rgba(23,22,20,.09),rgba(255,255,255,.09));
+--soft:light-dark(#efedea,#252220);--pill:light-dark(#171614,#f2efe9);--pillink:light-dark(#fff,#171614);
+--gold:#f2c14e;--blush:#f3a6b8;--lime:#d8f34b;--coral:#f08a5d;
+--acc:light-dark(#c93a60,#ff8fab);--accsoft:light-dark(#fbe2e9,#3a1e27);--ok:light-dark(#2d7a45,#82d69b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;margin:0;line-height:1.05}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.dot{font-family:Doto,ui-monospace,monospace;font-weight:800;letter-spacing:.02em;line-height:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{padding-top:max(18px,env(safe-area-inset-top));padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right));padding-bottom:env(safe-area-inset-bottom)}
+@media(max-width:900px){.app{padding-top:max(10px,env(safe-area-inset-top));padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}.side{top:env(safe-area-inset-top)}}
+.ov{padding-top:env(safe-area-inset-top)}
+</style>
+</head>
+<body>
+
+<style>
+.orbs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.orbs i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55}
+.orbs i:nth-child(1){width:46vw;height:46vw;background:var(--gold);top:-14vw;right:-10vw}
+.orbs i:nth-child(2){width:38vw;height:38vw;background:var(--blush);bottom:-12vw;left:-8vw}
+.orbs i:nth-child(3){width:22vw;height:22vw;background:var(--coral);top:40%;left:45%;opacity:.25}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .orbs{opacity:.35}}
+:root[data-theme=dark] .orbs{opacity:.35}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;max-width:1440px;margin:0 auto;padding:18px}
+.side{position:sticky;top:18px;height:calc(100vh - 36px);background:var(--glass);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid var(--line);border-radius:28px;padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+.logo{display:flex;align-items:center;gap:10px;padding:0 10px 14px;font-weight:600;font-size:19px}
+.logo svg{width:30px;height:30px}
+.navlab{font-size:12.5px;color:var(--mute);padding:12px 12px 4px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;text-decoration:none;font-size:15px;min-height:44px}
+.nav a svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7}
+.nav a:hover{background:var(--soft)}
+.nav a.on{background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.06);font-weight:500}
+.nav a .bd{margin-left:auto;background:var(--pill);color:var(--pillink);font-size:12px;border-radius:10px;padding:0 8px}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:10px 12px}
+.av{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff3c4,var(--gold) 45%,var(--blush));display:grid;place-items:center;font-family:"Instrument Serif",serif;font-size:21px;color:#171614;flex:none}
+.me b{display:block;font-weight:500;font-size:14.5px}.me span{font-size:12.5px;color:var(--mute)}
+#sync{font-size:12px;color:var(--mute);padding:6px 12px 0}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);padding:10px}
+.side{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;align-items:center;border-radius:20px;padding:8px;overflow-x:auto}
+.logo{padding:0 8px}.logo span,.navlab,.me,#sync{display:none}
+.nav{flex-direction:row;flex:none}.nav a{flex:none;white-space:nowrap;padding:8px 12px}.nav a svg{display:none}}
+main{display:flex;flex-direction:column;gap:18px;padding-bottom:60px}
+.view{display:none;flex-direction:column;gap:18px}.view.on{display:flex}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between}
+.top h1{font-size:clamp(34px,5vw,50px)}
+.top p{margin:4px 0 0;color:var(--mute)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g2{display:grid;gap:16px;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.card{background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:26px;padding:20px}
+.card h2{font-size:28px;margin-bottom:4px}
+.card h3{font-size:22px;margin-bottom:6px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.hd .ic{width:36px;height:36px;border-radius:12px;background:var(--soft);display:grid;place-items:center}
+.mute{color:var(--mute)}.sm{font-size:13.5px}
+.badge{display:inline-block;background:var(--lime);color:#171614;font-size:12.5px;font-weight:500;border-radius:999px;padding:2px 10px}
+.badge.p{background:var(--accsoft);color:var(--acc)}.badge.g{background:var(--soft);color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:var(--pill);color:var(--pillink);cursor:pointer;font-weight:500;text-decoration:none}
+.btn.gh{background:var(--soft);color:var(--ink)}.btn.sm{min-height:36px;padding:4px 14px;font-size:14px}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[contenteditable]:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.row>*{flex:1 1 120px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14.5px}
+.chip.on{background:var(--pill);color:var(--pillink);border-color:transparent}
+.big{font-size:clamp(40px,6vw,64px)}
+.stat b{display:block}.stat span{font-size:13.5px;color:var(--mute)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:8px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:12.5px;color:var(--mute)}
+.bars i{display:block;width:100%;max-width:38px;border-radius:10px;background:linear-gradient(180deg,var(--gold),var(--coral));min-height:3px}
+.bars div.td i{background:linear-gradient(180deg,var(--blush),var(--acc))}
+.hb{display:grid;gap:8px}.hb div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.hb s{display:block;height:12px;border-radius:6px;background:var(--soft);text-decoration:none;overflow:hidden}.hb s i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--coral));border-radius:6px}
+.prog{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--blush));border-radius:6px}
+.list{list-style:none;margin:0;padding:0}.list li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.list li:first-child{border-top:0}
+.list li .x{margin-left:auto}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.ck input{width:22px;height:22px;min-height:0;accent-color:var(--acc);flex:none}
+.ck.done span{text-decoration:line-through;color:var(--mute)}
+.xb{border:0;background:none;color:var(--mute);cursor:pointer;min-width:40px;min-height:40px;border-radius:12px;font-size:18px}.xb:hover{background:var(--soft)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--line)}th{color:var(--mute);font-weight:400;border-top:0}
+.empty{color:var(--mute);font-size:14px;padding:6px 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<div class="app">
+<aside class="side">
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor"><circle cx="16" cy="8" r="5"/><circle cx="24" cy="16" r="5"/><circle cx="16" cy="24" r="5"/><circle cx="8" cy="16" r="5"/></g></svg><span>Minha vida 2027</span></div>
+  <div class="navlab">Principal</div>
+  <nav class="nav" id="nav"></nav>
+  <div id="sync">Salvo neste aparelho</div>
+  <div class="me"><div class="av" id="avL">M</div><div><b id="meN">Maria</b><span>OAB 48 · PGE-RJ</span></div></div>
+</aside>
+
+<main>
+
+<!-- INÍCIO -->
+<style>
+.hero{position:relative;overflow:hidden;border-radius:30px;padding:26px;min-height:340px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;color:#171614;
+background:radial-gradient(circle at 85% 15%,#fff6d6 0,transparent 38%),radial-gradient(circle at 15% 110%,#f6b4c4 0,transparent 45%),linear-gradient(135deg,#fbe9b0,#f4c45c 55%,#f0a47a)}
+.hero::after{content:"";position:absolute;right:-60px;bottom:-80px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,#fff8e4,rgba(255,255,255,0));opacity:.7}
+.hero .tag{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.55);border-radius:999px;padding:6px 12px;font-size:13.5px}
+.hero h1{font-size:clamp(40px,6.4vw,72px);margin:14px 0 8px;position:relative;z-index:1}
+.hero p{margin:0;max-width:46ch;position:relative;z-index:1}
+.hstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:end;position:relative;z-index:1}
+.hstats div{background:rgba(255,255,255,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:20px;padding:14px}
+.hstats b{display:block;font-size:clamp(34px,4.4vw,48px)}
+.hstats span{font-size:13px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.water{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.water{gap:10px;align-items:flex-end}
+.water i{position:relative;width:26px;height:46px;margin-top:8px;border-radius:9px 9px 8px 8px;border:2px solid var(--line);background:linear-gradient(to top,#6fb6f2 0,#bfe3ff calc(var(--f,0)*100%),var(--card) calc(var(--f,0)*100%))}
+.water i::before{content:"";position:absolute;left:50%;top:-9px;width:10px;height:7px;transform:translateX(-50%);border-radius:3px 3px 0 0;background:var(--line)}
+.water i.f{border-color:transparent}
+.motiv{font-family:"Instrument Serif",serif;font-size:26px;line-height:1.15;margin:4px 0 10px}
+</style>
+<section class="view" id="v-inicio">
+  <div class="hero">
+    <div>
+      <span class="tag" id="hDate">hoje</span>
+      <h1 id="hHi">Olá, Maria</h1>
+      <p id="hSub">Estudo, saúde, fé e dinheiro no mesmo lugar.</p>
+    </div>
+    <div class="hstats">
+      <div><b class="dot" id="hSmoke">0</b><span>dias sem fumar</span></div>
+      <div><b class="dot" id="hOab">0</b><span id="hOabL">dias até a OAB 48</span></div>
+      <div><b class="dot" id="hMin">0</b><span>minutos de estudo hoje</span></div>
+      <div><b class="dot" id="hQ">0</b><span>questões hoje</span></div>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="hd"><h3>Hoje na Bíblia</h3><span class="badge" id="iVer">NVT</span></div><div id="iBib"></div></div>
+    <div class="card"><div class="hd"><h3>Água</h3><span class="mute sm" id="iWaterL"></span></div><div class="water" id="iWater"></div><div class="row"><button class="btn sm" data-act="water" data-v="1200">+ 1 garrafa</button><button class="btn gh sm" data-act="water" data-v="-1200">− 1 garrafa</button></div></div>
+    <div class="card"><div class="hd"><h3>Motivação</h3><span class="badge p" id="iMotB"></span></div><p class="motiv" id="iMot"></p><div class="chips" id="iMotC"></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="hd"><h3>Estudo da semana</h3><a class="btn sm" href="#estudos">Pomodoro</a></div><div class="bars" id="iWeek"></div><p class="mute sm" id="iWeekT"></p></div>
+    <div class="card"><div class="hd"><h3>Checklist do dia</h3><span class="mute sm" id="iCkN"></span></div><ul class="list" id="iCk"></ul></div>
+  </div>
+</section>
+
+<!-- ESTUDOS -->
+<style>
+.pomo{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:22px;align-items:center}
+@media(max-width:700px){.pomo{grid-template-columns:minmax(0,1fr);justify-items:center}}
+.ring{position:relative;width:240px;max-width:100%;aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12}
+.ring .bgc{stroke:var(--soft)}.ring .fg{stroke:url(#pg);stroke-linecap:round;transition:stroke-dashoffset .5s}
+.ring .c{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center}
+.ring .c b{font-size:52px}.ring .c span{font-size:13.5px;color:var(--mute)}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) 80px 80px auto;gap:8px;align-items:end}
+@media(max-width:520px){.qrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<section class="view" id="v-estudos">
+  <div class="top"><div><h1>Estudos</h1><p>O tempo conta sozinho enquanto o pomodoro roda no foco.</p></div><a class="btn gh" href="#oab">Treino OAB</a></div>
+  <div class="card">
+    <div class="pomo">
+      <div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2c14e"/><stop offset="1" stop-color="#f3a6b8"/></linearGradient></defs><circle class="bgc" cx="100" cy="100" r="88"/><circle class="fg" id="pRing" cx="100" cy="100" r="88" stroke-dasharray="552.9" stroke-dashoffset="0"/></svg>
+        <div class="c"><b class="dot" id="pTime">25:00</b><span id="pMode">Foco</span></div></div>
+      <div style="display:flex;flex-direction:column;gap:12px;width:100%">
+        <label class="f">Matéria<select id="pSubj"></select></label>
+        <div class="chips" id="pModes"></div>
+        <div class="row"><button class="btn" id="pGo">Começar</button><button class="btn gh" id="pReset">Zerar</button><button class="btn gh" id="pSkip">Pular etapa</button></div>
+        <p class="mute sm" id="pInfo"></p>
+      </div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="hd"><h3>Questões de hoje</h3><span class="badge" id="qTot">0</span></div>
+      <div class="qrow"><label class="f">Matéria<select id="qSubj"></select></label><label class="f">Fiz<input id="qN" type="number" min="0" inputmode="numeric"></label><label class="f">Acertei<input id="qA" type="number" min="0" inputmode="numeric"></label><button class="btn" id="qAdd">Somar</button></div>
+      <ul class="list" id="qList" style="margin-top:10px"></ul>
+      <p class="mute sm">As questões que você responde no Treino OAB entram aqui sozinhas.</p>
+    </div>
+    <div class="card">
+      <div class="hd"><h3>Tempo sem o pomodoro</h3></div>
+      <div class="row"><label class="f">Matéria<select id="mSubj"></select></label><label class="f">Minutos<input id="mMin" type="number" min="1" inputmode="numeric"></label><button class="btn" id="mAdd">Lançar</button></div>
+      <ul class="list" id="sToday" style="margin-top:10px"></ul>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="hd"><h3>Semana</h3><div style="display:flex;align-items:center;gap:8px"><button class="btn gh sm" data-wk="-1" aria-label="Semana anterior">‹</button><span id="wkL" class="sm"></span><button class="btn gh sm" data-wk="1" aria-label="Próxima semana">›</button></div></div>
+      <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:6px"><div class="stat"><b class="dot big" id="wH">0</b><span>horas</span></div><div class="stat"><b class="dot big" id="wQ">0</b><span>questões</span></div><div class="stat"><b class="dot big" id="wP">–</b><span>% de acerto</span></div></div>
+      <div class="bars" id="wBars"></div></div>
+    <div class="card"><div class="hd"><h3>Matérias da semana</h3></div><div class="hb" id="wSubj"></div></div>
+  </div>
+</section>
+
+<!-- TREINO OAB (portado do artefato Treino OAB) -->
+<style>
+#v-oab .panel{background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:24px;padding:18px}
+#v-oab .today{border:2px solid var(--acc)}
+#v-oab h2{font-size:clamp(26px,3.4vw,34px);margin:0 0 12px}
+#v-oab h3{font-size:21px;margin:0 0 8px}
+#v-oab .tag{display:inline-block;font-size:13px;font-weight:500;padding:2px 10px;border-radius:12px;background:var(--lime);color:#171614}
+#v-oab .tag.free{background:var(--soft);color:var(--mute)}
+#v-oab .morning{font-size:14px;color:var(--mute);margin:6px 0 10px}
+#v-oab .note{font-size:14px;color:var(--mute)}
+.oabnav{display:flex;gap:6px;overflow-x:auto;padding:2px}
+.oabnav a{flex:none;text-decoration:none;padding:9px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--line);font-size:14.5px}
+.day{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.day:first-of-type{border-top:0}
+.day.is-today{background:var(--accsoft);margin:0 -18px;padding:16px 18px;border-radius:14px}
+.dd b{display:block;font-size:24px;line-height:1.1;font-family:Doto,monospace}.dd span{font-size:14px;color:var(--mute)}
+ul.items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.items li{display:grid;grid-template-columns:28px minmax(0,108px) minmax(0,1fr);gap:8px;align-items:start}
+.items li.nochk,.items li.sess{grid-template-columns:minmax(0,136px) minmax(0,1fr)}
+.items li.sess{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+.items li.sess:first-child{margin-top:0;padding-top:0;border-top:0}
+.items li.mod{grid-template-columns:28px minmax(0,1fr);padding-left:144px}
+.items input{width:22px;height:22px;min-height:0;margin:2px 0 0;accent-color:var(--acc);cursor:pointer;padding:0}
+.items .h{font-size:14px;color:var(--mute);padding-top:2px}
+.items .q{display:block;font-size:14px;color:var(--mute)}
+.items li.done .t>label{text-decoration:line-through;color:var(--mute)}
+.items li.done:not(.mod) .t{text-decoration:line-through;color:var(--mute)}
+@media(max-width:600px){.day{grid-template-columns:minmax(0,1fr)}.items li{grid-template-columns:28px minmax(0,1fr)}.items .h,.items .t{grid-column:2}.items li.nochk,.items li.sess{grid-template-columns:minmax(0,1fr)}.items li.sess .h,.items li.sess .t,.items li.nochk .h,.items li.nochk .t{grid-column:1}.items li.mod{padding-left:0}}
+.week{margin-top:16px}.week h3{color:var(--acc)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.grid3 ol{margin:0;padding-left:20px}.grid3 li{margin:2px 0}
+.subj{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.subj ul{list-style:none;margin:0;padding:0}
+.subj li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.subj li:first-child{border-top:0}
+.subj li .when{font-size:14px;color:var(--mute);white-space:nowrap}
+.subj li.done>span:first-child{color:var(--mute);text-decoration:line-through}
+.subj li.done .when{color:var(--ok)}
+.qb{font:inherit;font-size:14px;font-weight:500;min-height:38px;padding:7px 14px;border-radius:19px;border:0;background:var(--pill);color:var(--pillink);cursor:pointer;margin:6px 0 4px}
+.qb.ghost{background:var(--accsoft);color:var(--acc)}
+.qrowx,.subj li .qnone{display:block;grid-column:1/-1}
+.qnone{display:block;font-size:13px;color:var(--mute);margin:4px 0}
+.qsc{font-size:13px;color:var(--mute);margin-left:8px}
+.ov{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:0 0 40px}
+.ovh{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 18px;z-index:2;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.ovh h2{margin:0;font-size:clamp(22px,3vw,28px);flex:1 1 240px}
+.ovh .sc{font-size:15px;color:var(--mute);width:100%}
+.qlist{display:grid;gap:12px;padding:16px 18px;max-width:860px;margin:0 auto}
+.qc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.qc.ok{border-color:var(--ok)}.qc.bad{border-color:var(--acc)}
+.qc .ex{font-size:13px;color:var(--mute)}
+.qc h3{margin:2px 0 6px;font-size:19px}
+.qc a.open{display:inline-flex;align-items:center;min-height:38px;font-weight:500;color:var(--acc)}
+.ans{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.ans button{font-weight:600;width:48px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.ans button.pick{background:var(--acc);color:#fff;border-color:var(--acc)}
+.ans button.right{background:var(--ok);color:#fff;border-color:var(--ok)}
+.res{font-size:15px;margin-top:8px}.res b{color:var(--ok)}.qc.bad .res b{color:var(--acc)}
+.how{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px;padding:0;list-style:none}
+.how li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:14.5px;flex:1 1 200px}
+.how li b{display:block;color:var(--acc)}
+</style>
+<style>
+.vmtop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin-bottom:12px}
+@media(max-width:600px){.vmtop{grid-template-columns:minmax(0,1fr)}}
+.vmg{margin-top:16px}.vmg>h3{color:var(--acc)}
+.vml{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.vmc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.vmc.lido{border-color:var(--ok)}
+.vmc b{font-weight:500;line-height:1.3}.vmc .n{font-size:13px;color:var(--mute)}
+.vmc .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto}
+.vmc .acts a{font-size:14px;font-weight:500;color:var(--acc);min-height:36px;display:inline-flex;align-items:center}
+.vmc .go{display:flex;gap:4px;align-items:center}.vmc .go input{width:78px;min-height:36px;padding:4px 8px;font-size:15px}
+.vmc .go button,.vmc .lb{min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;padding:0 12px;font-size:13.5px}
+.vmc .lb.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.vma{border-top:1px solid var(--line);padding:12px 0}.vma:first-child{border-top:0}
+.vma .tx{line-height:1.7;margin:4px 0}
+.vma .tx span[style*=background]{color:#171614;border-radius:3px}
+</style>
+<section class="view" id="v-oab">
+  <div class="top"><div><h1>Treino OAB</h1><p>Exame 48, primeira fase em 10 de janeiro de 2027. Duas matérias por dia, dois módulos de manhã e dois à tarde.</p></div>
+    <div class="row" style="flex:none;gap:18px"><div class="stat"><b class="dot big" id="fDays">0</b><span>dias até a prova</span></div><div class="stat"><b class="dot big" id="fDone">0</b><span>tarefas feitas</span></div></div></div>
+  <div class="prog"><i id="fBar" style="width:0"></i></div>
+  <div class="oabnav"><a href="#oab-hoje">Hoje</a><a href="#oab-calendario">Calendário</a><a href="#oab-apostilas">Apostilas e questões</a><a href="#oab-vademecum">Vade Mecum</a><a href="#oab-rotina">Rotina</a><a href="#oab-prova">Dia da prova</a></div>
+  <div class="panel today" id="oab-hoje"><div id="todayBox"></div></div>
+  <div id="oab-calendario">
+    <h2>Calendário até 10 de janeiro</h2>
+    <ul class="how">
+      <li><b>1. Manhã</b>Uma matéria, dois módulos: leia cada módulo e faça as 5 questões da apostila.</li>
+      <li><b>2. Tarde</b>Outra matéria, dois módulos, do mesmo jeito.</li>
+      <li><b>3. Questões da OAB</b>O botão de cada módulo abre as questões dos Exames 38 a 42 sobre ele. Marque a letra aqui e veja na hora se acertou.</li>
+      <li><b>4. Caderno de erros</b>À noite, anote cada erro com o artigo ou a súmula certa.</li>
+    </ul>
+    <p class="note">As questões abrem na prova oficial da FGV (Exame 38) ou na prova comentada gratuita do Estratégia (Exames 39 a 42). Na prova comentada o gabarito vem logo depois da questão: marque sua resposta antes de rolar. Os Exames 43 em diante ficam para os simulados.</p>
+    <p class="note">Treino: CrossFit segunda, quarta e sexta às 8:00. Hyrox terça, quinta e sábado às 9:00. Domingo sem treino. Ética já está feita e entra só na revisão final.</p>
+    <div id="cal"></div>
+  </div>
+  <div id="oab-apostilas"><h2>Apostilas e questões por matéria</h2><p class="note">Cada módulo das Apostilas OAB, o dia em que ele entra no calendário e as questões da OAB sobre ele.</p><div class="subj" id="subj"></div></div>
+  <div id="oab-vademecum">
+    <h2>Vade Mecum</h2>
+    <p class="note">As leis, códigos e súmulas que caem na OAB, separados por matéria. "Texto oficial" abre a versão sempre atualizada no Planalto (ou no site da OAB e do STF). Em "Ir ao art." digite o número e a página abre no artigo. Marque o que já leu e guarde os artigos que mais caem, com grifo.</p>
+    <div class="vmtop"><label class="f">Buscar lei, código ou número<input id="vmQ" placeholder="Ex.: CDC, 8.112, Maria da Penha, alimentos"></label><span class="badge" id="vmCount"></span></div>
+    <div class="panel" style="margin-bottom:14px">
+      <h3>Meus artigos</h3>
+      <div class="row"><label class="f">Lei<select id="vmaL"></select></label><label class="f" style="flex:0 1 110px">Artigo<input id="vmaA" placeholder="5º, LXIII"></label></div>
+      <div class="tb" id="vmTb" style="margin-top:8px">
+        <button class="sw" data-hl="#fff08a" aria-label="Grifar de amarelo"><i style="background:#fff08a"></i></button>
+        <button class="sw" data-hl="#ffc2d4" aria-label="Grifar de rosa"><i style="background:#ffc2d4"></i></button>
+        <button class="sw" data-hl="#c9f2a8" aria-label="Grifar de verde"><i style="background:#c9f2a8"></i></button>
+        <button class="sw" data-hl="#bfe2ff" aria-label="Grifar de azul"><i style="background:#bfe2ff"></i></button>
+        <button data-hl="transparent">Tirar grifo</button><button data-cmd="bold"><b>N</b></button>
+      </div>
+      <div class="ed" contenteditable="true" id="vmaT" data-ph="Cole aqui o texto do artigo (copie do texto oficial) e grife o que importa"></div>
+      <label class="f" style="margin-top:8px">Minha nota<input id="vmaN" placeholder="Ex.: pegadinha da FGV: prazo é de 15 dias, não 10"></label>
+      <button class="btn" id="vmaAdd" style="margin-top:10px">Guardar artigo</button>
+      <div class="row" style="margin-top:14px"><label class="f">Procurar nos meus artigos<input id="vmaQ" placeholder="palavra, lei ou número"></label></div>
+      <div id="vmaList" style="margin-top:6px"></div>
+    </div>
+    <div id="vmBody"></div>
+  </div>
+  <div id="oab-rotina"><h2>Rotina</h2>
+    <div class="grid3">
+      <div class="panel"><h3>CrossFit · seg, qua, sex</h3><ol><li>6:00 acordar e se arrumar</li><li>6:30 a 7:50 devocional</li><li>7:50 sair</li><li>8:00 a 9:00 CrossFit</li><li>9:00 comer e tomar banho</li><li>10:00 a 12:00 matéria 1, dois módulos</li><li>12:00 a 13:30 almoço</li><li>13:30 a 15:30 matéria 2, primeiro módulo</li><li>15:30 a 16:00 pausa</li><li>16:00 a 18:00 matéria 2, segundo módulo</li><li>18:00 a 19:00 pausa e jantar</li><li>19:00 a 20:00 caderno de erros</li><li>Depois das 20:00 livre, dormir até 22:00</li></ol></div>
+      <div class="panel"><h3>Hyrox · ter, qui, sáb</h3><ol><li>6:00 acordar e se arrumar</li><li>6:30 a 8:00 devocional</li><li>9:00 a 10:00 Hyrox</li><li>10:00 a 11:00 banho e comer</li><li>11:00 a 12:30 matéria 1, dois módulos</li><li>12:30 a 13:30 almoço</li><li>13:30 a 15:30 matéria 2, primeiro módulo</li><li>15:30 a 16:00 pausa</li><li>16:00 a 18:00 matéria 2, segundo módulo</li><li>18:00 a 19:00 pausa e jantar</li><li>19:00 a 20:00 caderno de erros</li><li>Depois das 20:00 livre, dormir até 22:00</li></ol></div>
+      <div class="panel"><h3>Domingo · sem treino</h3><ol><li>6:00 acordar e se arrumar</li><li>6:30 devocional</li><li>10:00 a 12:00 matéria 1, dois módulos</li><li>13:30 a 15:30 matéria 2, um módulo</li><li>16:00 a 17:30 revisão da semana: refazer os erros e reler as pegadinhas</li><li>Resto do dia livre</li></ol></div>
+    </div></div>
+  <div id="oab-prova"><h2>Dia da prova</h2>
+    <div class="grid3">
+      <div class="panel"><h3>Lembretes de memória</h3><ol><li>Na véspera, releia em cada apostila a parte "Revisão de véspera".</li><li>Foque nos "números que a FGV troca": prazos, quóruns, idades e valores.</li><li>Releia as súmulas e decisões em uma linha e a lista de macetes.</li><li>Releia o seu caderno de erros. Ele mostra onde você mais cai.</li><li>Nada de matéria nova no sábado, 9 de janeiro.</li></ol></div>
+      <div class="panel"><h3>Técnica de prova</h3><ol><li>Leia o comando antes do texto: a FGV pede a correta, a incorreta ou a exceção.</li><li>Grife palavras como "exceto", "somente", "sempre" e "nunca".</li><li>Elimine as alternativas erradas antes de escolher.</li><li>Se travar numa questão, marque e siga. Volte no fim.</li><li>Deixe pelo menos 30 minutos para passar as respostas para a folha.</li><li>Use a parte "como atacar a questão da FGV" de cada apostila.</li></ol></div>
+      <div class="panel"><h3>O que conferir antes</h3><ol><li>O local e o horário no seu cartão de confirmação.</li><li>O documento e o material que o edital do Exame 48 pede.</li><li>Separar tudo no sábado à tarde e dormir cedo.</li><li>Domingo: devocional, sem treino, chegar cedo.</li></ol></div>
+    </div></div>
+  <p class="note sm">Gabaritos: preliminares da FGV (Exames 38 e 42) e os das provas comentadas do Estratégia (Exames 39 a 41).</p>
+</section>
+
+<!-- SAÚDE -->
+<style>
+.smoke{background:radial-gradient(circle at 90% 10%,#fff4d0,transparent 40%),linear-gradient(140deg,#d9f5c4,#9fdc8f 60%,#f3d36b);color:#171614;border:0}
+.smoke .mute{color:#3c4a35}
+.ms{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ms span{font-size:12.5px;border-radius:999px;padding:4px 10px;background:rgba(255,255,255,.45)}
+.ms span.ok{background:#171614;color:#fff}
+.scale{display:flex;gap:6px}.scale button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.scale button.on{background:var(--pill);color:var(--pillink)}
+#wtChart{width:100%;height:160px;display:block}
+</style>
+<section class="view" id="v-saude">
+  <div class="top"><div><h1>Saúde</h1><p>Treino, comida, água, sono, peso e medidas.</p></div><label class="f" style="max-width:190px">Dia<input type="date" id="hDay"></label></div>
+  <div class="g2">
+    <div class="card smoke"><div class="hd"><h3>Sem fumar</h3><span class="mute sm" id="smSince"></span></div>
+      <div class="row" style="align-items:flex-end"><div class="stat"><b class="dot big" id="smD">0</b><span class="mute">dias</span></div><div class="stat"><b class="dot" style="font-size:32px" id="smH">00:00</b><span class="mute">horas e minutos</span></div></div>
+      <div class="ms" id="smMs"></div><p class="sm mute" id="smMoney" style="margin:10px 0 0"></p></div>
+    <div class="card"><div class="hd"><h3>Treino do dia</h3><span class="badge" id="trN"></span></div>
+      <div class="chips" id="trType"></div>
+      <div class="row" style="margin-top:10px"><label class="f">Minutos<input id="trMin" type="number" min="0" inputmode="numeric"></label><label class="f">Km (se correu)<input id="trKm" type="number" min="0" step="0.1" inputmode="decimal"></label></div>
+      <label class="f" style="margin-top:8px">Como foi<input id="trNote" placeholder="Ex.: back squat 5x5, WOD em 18 min"></label>
+      <button class="btn" id="trAdd" style="margin-top:10px">Registrar treino</button>
+      <ul class="list" id="trList" style="margin-top:8px"></ul></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Alimentação</h3><div class="chips" id="food" style="margin:8px 0"></div><label class="f">O que comi<textarea id="foodN" data-day="foodN" placeholder="Café, almoço, jantar, beliscos"></textarea></label></div>
+    <div class="card"><div class="hd"><h3>Água</h3><span class="mute sm" id="waL"></span></div><div class="water" id="wa"></div><div class="row"><button class="btn sm" data-act="water" data-v="1200">+ 1 garrafa</button><button class="btn gh sm" data-act="water" data-v="600">+ meia garrafa</button><button class="btn gh sm" data-act="water" data-v="-1200">− 1 garrafa</button></div></div>
+    <div class="card"><h3>Sono</h3><label class="f" style="margin:8px 0">Horas dormidas<input type="number" min="0" max="24" step="0.5" data-day="sleep" id="slH" inputmode="decimal"></label><span class="sm mute">Qualidade</span><div class="scale" data-scale="sq" id="slQ"></div></div>
+    <div class="card"><h3>Peso</h3><label class="f" style="margin:8px 0">Kg hoje<input type="number" min="0" step="0.1" data-day="kg" id="kg" inputmode="decimal"></label><svg id="wtChart" aria-label="Gráfico do peso"></svg><p class="sm mute" id="kgInfo"></p></div>
+    <div class="card"><h3>Motivação</h3><span class="sm mute">De 1 a 5, como você está hoje?</span><div class="scale" data-scale="mot" id="moQ" style="margin:8px 0"></div><p class="motiv" id="moP"></p></div>
+    <div class="card"><h3>Resumo da semana</h3><div class="hb" id="hWeek" style="margin-top:8px"></div></div>
+  </div>
+  <div class="card"><div class="hd"><h3>Medidas corporais</h3><span class="mute sm">em cm</span></div>
+    <div class="row" id="medF"></div><button class="btn" id="medAdd" style="margin-top:10px">Salvar medidas</button>
+    <div class="scroll" style="margin-top:12px"><table class="stack" id="medT"></table></div></div>
+</section>
+
+<!-- BÍBLIA -->
+<style>
+.tb{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tb button{min-height:38px;min-width:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;padding:0 10px}
+.tb .sw{width:38px;padding:0}.tb .sw i{display:block;width:18px;height:18px;border-radius:50%;margin:auto}
+.ed{min-height:120px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;line-height:1.7;font-size:16px}
+.ed:empty::before{content:attr(data-ph);color:var(--mute)}
+.ed span[style*=background],.ed mark{color:#171614;border-radius:3px;padding:0 1px}
+.chg{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin-top:8px}
+.chg button{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.chg button.on{background:var(--pill);color:var(--pillink)}
+.plan li{align-items:flex-start}
+.plan li .dd2{width:62px;flex:none;font-size:13.5px;color:var(--mute);padding-top:10px}
+.plan li.td{background:var(--accsoft);border-radius:12px;padding-inline:8px}
+.read{display:flex;flex-direction:column;gap:2px}
+.read a{font-weight:500}
+.verbg{background:radial-gradient(circle at 80% 0,#fff,transparent 50%),linear-gradient(150deg,#fde2ea,#f6b9c9 55%,#f4cf7a);color:#171614;border:0}
+.verbg .mute{color:#5b4a4e}
+</style>
+<section class="view" id="v-biblia">
+  <div class="top"><div><h1>Bíblia</h1><p>Provérbio do dia, plano anual, diário e jejuns.</p></div><div class="chips" id="verC"></div></div>
+  <div class="g2">
+    <div class="card verbg"><div class="hd"><h3 id="bTodayT">Leitura de hoje</h3><span class="badge" id="bProgB"></span></div><ul class="list" id="bToday"></ul></div>
+    <div class="card"><div class="hd"><h3>Leitura que estou fazendo</h3><span class="mute sm">toque nos capítulos lidos</span></div><div id="curR"></div></div>
+  </div>
+  <div class="card">
+    <div class="hd"><h3>Diário</h3><label class="f" style="max-width:190px">Dia<input type="date" id="bDay"></label></div>
+    <div class="tb" id="edTb">
+      <button class="sw" data-hl="#fff08a" aria-label="Grifar de amarelo"><i style="background:#fff08a"></i></button>
+      <button class="sw" data-hl="#ffc2d4" aria-label="Grifar de rosa"><i style="background:#ffc2d4"></i></button>
+      <button class="sw" data-hl="#c9f2a8" aria-label="Grifar de verde"><i style="background:#c9f2a8"></i></button>
+      <button class="sw" data-hl="#bfe2ff" aria-label="Grifar de azul"><i style="background:#bfe2ff"></i></button>
+      <button data-hl="transparent">Tirar grifo</button><button data-cmd="bold"><b>N</b></button><button data-cmd="italic"><i>I</i></button>
+    </div>
+    <p class="sm mute" style="margin:0 0 10px">Selecione um trecho e toque numa cor para grifar.</p>
+    <div class="g2">
+      <label class="f">Versículos que li (cole aqui e grife)<div class="ed" contenteditable="true" data-ed="verses" data-ph="Ex.: Jeremias 29:11 — cole o texto da sua versão"></div></label>
+      <label class="f">Como entendi<div class="ed" contenteditable="true" data-ed="under" data-ph="O que Deus falou comigo nesses versículos"></div></label>
+    </div>
+    <label class="f" style="margin-top:14px">Como foi meu dia<div class="ed" contenteditable="true" data-ed="journal" data-ph="Escreva livremente"></div></label>
+    <label class="f" style="margin-top:14px">Gratidão e oração<div class="ed" contenteditable="true" data-ed="pray" data-ph="Pelo que sou grata, por quem estou orando"></div></label>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="hd"><h3>Plano 2027: a Bíblia toda</h3><span class="badge" id="planP">0%</span></div>
+      <p class="sm mute" style="margin:0 0 8px">Antigo Testamento todo dia, um capítulo do Novo de segunda a sexta. Provérbios fica com o provérbio do dia, que repete o livro todo mês.</p>
+      <div class="prog"><i id="planBar"></i></div>
+      <div class="row" style="margin:12px 0"><label class="f">Mês<select id="planM"></select></label></div>
+      <ul class="list plan" id="planL"></ul></div>
+    <div class="card"><div class="hd"><h3>Jejum</h3><span class="badge p" id="fastN"></span></div>
+      <div class="row"><label class="f">Data<input type="date" id="fD"></label><label class="f">Tipo<select id="fT"><option>Total</option><option>Parcial (até certa hora)</option><option>Daniel</option><option>Só líquidos</option><option>De algo específico</option></select></label><label class="f">Duração<input id="fDur" placeholder="Ex.: até 18h"></label></div>
+      <label class="f" style="margin-top:8px">Propósito<input id="fP" placeholder="Pelo que estou jejuando"></label>
+      <label class="f" style="margin-top:8px">Como foi<textarea id="fN" style="min-height:60px"></textarea></label>
+      <button class="btn" id="fAdd" style="margin-top:10px">Salvar jejum</button>
+      <ul class="list" id="fL" style="margin-top:8px"></ul></div>
+  </div>
+</section>
+
+<!-- FINANÇAS -->
+<section class="view" id="v-financas">
+  <div class="top"><div><h1>Finanças</h1><p>Quanto entra, quanto sai e quanto fica guardado em 2027.</p></div><label class="f" style="max-width:190px">Mês<input type="month" id="fiM"></label></div>
+  <div class="g2">
+    <div class="card" style="background:radial-gradient(circle at 85% 10%,#fff,transparent 45%),linear-gradient(140deg,#f6e7b3,#f2c14e 60%,#f3a6b8);color:#171614;border:0">
+      <div class="hd"><h3>Reserva 2027</h3><span class="sm" id="fiGoalL"></span></div>
+      <b class="dot big" id="fiSaved">R$ 0</b><p style="margin:4px 0 10px" id="fiSavedL"></p>
+      <div class="prog" style="background:rgba(255,255,255,.5)"><i id="fiBar" style="background:#171614"></i></div>
+      <label class="f" style="margin-top:12px;color:#3d3528">Meta de reserva para 2027 (R$)<input type="number" min="0" step="50" id="fiGoal" inputmode="decimal"></label></div>
+    <div class="card"><div class="hd"><h3>Novo lançamento</h3></div>
+      <div class="chips" id="fiK"></div>
+      <div class="row" style="margin-top:10px"><label class="f">Valor (R$)<input type="number" min="0" step="0.01" id="fiV" inputmode="decimal"></label><label class="f">Data<input type="date" id="fiD"></label></div>
+      <div class="row" style="margin-top:8px"><label class="f">Categoria<select id="fiC"></select></label><label class="f">Descrição<input id="fiDesc"></label></div>
+      <button class="btn" id="fiAdd" style="margin-top:10px">Lançar</button></div>
+  </div>
+  <div class="grid" id="fiStats" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))"></div>
+  <div class="g2">
+    <div class="card"><div class="hd"><h3>Guardado por mês</h3><span class="mute sm" id="fiMonthGoal"></span></div><div class="bars" id="fiBars"></div></div>
+    <div class="card"><div class="hd"><h3>Gastos por categoria</h3></div><div class="hb" id="fiCat"></div></div>
+  </div>
+  <div class="card"><div class="hd"><h3>Lançamentos do mês</h3></div><div class="scroll"><table class="stack" id="fiT"></table></div></div>
+</section>
+
+<!-- METAS -->
+<style>
+.tl{display:grid;gap:0}
+.tl div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.tl div:first-child{border-top:0}
+.tl b{font-family:Doto,monospace;font-size:18px}
+.goal{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.goal h3{font-size:22px}
+.goal .area{font-size:12.5px}
+</style>
+<section class="view" id="v-metas">
+  <div class="top"><div><h1>Metas 2027</h1><p>Carreira jurídica, provas, dinheiro e fé, com passos marcáveis.</p></div></div>
+  <div class="g2">
+    <div class="card"><div class="hd"><h3>Linha do tempo</h3></div><div class="tl" id="tl"></div>
+      <p class="sm mute">Datas da OAB conforme o calendário divulgado para o Exame 48 (a 2ª fase é data provável). PGE-RJ: comissão do novo concurso formada em 17/11/2026, ainda sem edital nem data de prova.</p></div>
+    <div class="card"><div class="hd"><h3>Minha visão para 2027</h3></div><textarea id="vis" style="min-height:220px" placeholder="Quem eu quero ser no fim de 2027? Onde quero estar na carreira, na saúde, com Deus e com o dinheiro?"></textarea></div>
+  </div>
+  <div class="card" id="sugBox"></div>
+  <div class="card"><div class="hd"><h3>Minhas metas</h3><button class="btn sm" id="gNew">Nova meta</button></div><div class="grid" id="gL"></div></div>
+</section>
+
+<!-- AJUSTES -->
+<section class="view" id="v-ajustes">
+  <div class="top"><div><h1>Ajustes</h1><p>Seus dados, metas diárias e cópia de segurança.</p></div></div>
+  <div class="g2">
+    <div class="card"><h3>Você</h3>
+      <div class="row" style="margin-top:8px"><label class="f">Nome<input data-cfg="name"></label><label class="f">Meta de água (litros)<input type="number" step="0.25" min="0.5" data-cfg="water" inputmode="decimal"></label></div>
+      <div class="row" style="margin-top:8px"><label class="f">Parei de fumar em<input type="date" data-cfg="quit"></label><label class="f">Cigarros por dia antes<input type="number" min="0" data-cfg="cig" inputmode="numeric"></label><label class="f">Preço do maço (R$)<input type="number" min="0" step="0.5" data-cfg="pack" inputmode="decimal"></label></div>
+      <div class="row" style="margin-top:8px"><label class="f">Foco do pomodoro (min)<input type="number" min="5" max="90" data-cfg="pomo" inputmode="numeric"></label><label class="f">Pausa curta (min)<input type="number" min="1" max="30" data-cfg="brk" inputmode="numeric"></label><label class="f">Pausa longa (min)<input type="number" min="5" max="60" data-cfg="lbrk" inputmode="numeric"></label></div>
+    </div>
+    <div class="card"><h3>Matérias</h3><p class="sm mute">Aparecem no pomodoro e nas questões. Uma por linha.</p><textarea id="subjT" style="min-height:220px"></textarea></div>
+  </div>
+  <div class="card"><h3>Cópia de segurança</h3>
+    <p class="sm mute" id="syncInfo"></p>
+    <div class="row" style="margin-top:8px"><button class="btn" id="bkCopy">Copiar backup</button><button class="btn gh" id="bkDown">Baixar arquivo</button><label class="btn gh" style="cursor:pointer">Restaurar de arquivo<input type="file" id="bkIn" accept=".json,application/json" hidden></label></div>
+    <p class="sm mute" id="bkMsg"></p>
+  </div>
+</section>
+
+</main>
+</div>
+
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ovT">
+  <div class="ovh"><h2 id="ovT">Questões</h2><button type="button" class="btn gh sm" id="ovWrong">Só as que errei</button><button type="button" class="btn gh sm" id="ovReset">Refazer</button><button type="button" class="btn sm" id="ovClose">Fechar</button><span class="sc" id="ovSc"></span></div>
+  <div class="qlist" id="ovL"></div>
+</div>
+
+<script>
+{
+/* ========== utilidades ========== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ds=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>ds(new Date());
+const P=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d||1)};
+const addD=(s,n)=>{const d=P(s);d.setDate(d.getDate()+n);return ds(d)};
+const diffD=(a,b)=>Math.round((P(b)-P(a))/864e5);
+const MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const MESL=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const WD=["dom","seg","ter","qua","qui","sex","sáb"];
+const WDL=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+const brl=v=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(v||0);
+const num=v=>{const n=parseFloat(String(v??"").replace(",","."));return isFinite(n)?n:0};
+const fmtD=s=>{const d=P(s);return pad(d.getDate())+"/"+pad(d.getMonth()+1)};
+const longD=s=>{const d=P(s);return WDL[d.getDay()]+", "+d.getDate()+" de "+MESL[d.getMonth()]};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const monday=s=>{const d=P(s);return addD(s,-((d.getDay()+6)%7))};
+const hm=sec=>{const m=Math.round(sec/60);return m<60?m+" min":Math.floor(m/60)+"h"+(m%60?pad(m%60):"")};
+
+/* ========== armazenamento: nuvem do artefato + este navegador ========== */
+const LS="vida2027-v1";
+let S={};try{S=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){S={}}
+let db=null;const pend=new Set(),tm={};
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const setSync=t=>{$("#sync").textContent=t;const i=$("#syncInfo");if(i)i.textContent=t+". Faça uma cópia de vez em quando para garantir."};
+async function push(k){if(!db)return;try{const r=db.doc("app/"+k);if(S[k]===undefined)await r.delete();else await r.set(JSON.parse(JSON.stringify(S[k])));pend.delete(k)}catch(e){setSync("Não consegui salvar na nuvem agora; ficou salvo neste navegador")}}
+function put(k,v){if(v===undefined)delete S[k];else S[k]=v;lsSave();pend.add(k);if(db){clearTimeout(tm[k]);tm[k]=setTimeout(()=>push(k),600)}}
+const day=d=>S["d_"+d]||{};
+function setDay(d,f,v){const o={...day(d)};if(v===""||v==null||(typeof v==="number"&&isNaN(v)))delete o[f];else o[f]=v;put("d_"+d,o)}
+const DEFSUBJ=["Ética","Constitucional","Administrativo","Civil","Processo Civil","Penal","Processo Penal","Trabalho","Processo do Trabalho","Empresarial","Tributário","Direitos Humanos","ECA","Consumidor","Ambiental","Filosofia do Direito","Português","Raciocínio lógico","Legislação PGE-RJ"];
+const cfg=()=>({name:"Maria",water:4,quit:"2026-12-07",cig:"",pack:"",pomo:25,brk:5,lbrk:15,ver:"NVT",goal:"",subj:DEFSUBJ,...(S.cfg||{})});
+const setCfg=(f,v)=>put("cfg",{...(S.cfg||{}),[f]:v});
+async function connect(){
+  const cl=window.claude;if(!cl||!cl.use){setSync("Salvo neste aparelho");return}
+  setSync("Conectando…");
+  const to=setTimeout(()=>setSync("Salvo neste aparelho (nuvem indisponível)"),10000);
+  try{
+    const d=await cl.use("db");if(!d){clearTimeout(to);setSync("Salvo neste aparelho");return}
+    const snap=await d.collection("app").get();clearTimeout(to);
+    const server={};(snap.docs||[]).forEach(x=>{const id=x.id??x.ref?.id;if(id)server[id]=JSON.parse(JSON.stringify(x.data()))});
+    let first=true;try{first=!localStorage.getItem(LS+"-synced")}catch(e){}
+    const local=S,up=[];S={...server};
+    for(const k of Object.keys(local))if(pend.has(k)||(first&&!(k in server))){S[k]=local[k];up.push(k)}
+    for(const k of pend)if(!(k in local)){delete S[k];up.push(k)}
+    db=d;lsSave();try{localStorage.setItem(LS+"-synced","1")}catch(e){}
+    up.forEach(push);setSync("Sincronizado na nuvem do app");renderAll();
+  }catch(e){clearTimeout(to);setSync("Salvo neste aparelho (nuvem indisponível)")}
+}
+
+/* ========== navegação ========== */
+const IC={inicio:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',estudos:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',oab:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M6 10v5c3 3 9 3 12 0v-5"/>',saude:'<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z"/>',biblia:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M12 8v6M9.5 10.5h5"/>',financas:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/>',metas:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'};
+const VIEWS=[["inicio","Início"],["estudos","Estudos"],["oab","Treino OAB"],["saude","Saúde"],["biblia","Bíblia"],["financas","Finanças"],["metas","Metas"],["ajustes","Ajustes"]];
+$("#nav").innerHTML=VIEWS.map(([k,n])=>`<a href="#${k}" data-v="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${n}${k==="oab"?'<span class="bd" id="navOab"></span>':""}</a>`).join("");
+let cur="inicio";
+function route(){
+  const h=location.hash.slice(1);let v=VIEWS.find(x=>x[0]===h)?h:null;
+  if(!v&&h.startsWith("oab-")&&document.getElementById(h)){v="oab";show(v);document.getElementById(h).scrollIntoView();return}
+  if(!v&&h.startsWith("d-")){v="oab";show(v);const e=document.getElementById(h);if(e)e.scrollIntoView();return}
+  show(v||"inicio");scrollTo(0,0);
+}
+function show(v){cur=v;$$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));$$("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));try{$("#nav a.on")?.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}(R[v]||(()=>{}))()}
+addEventListener("hashchange",route);
+
+/* ========== textos ========== */
+const FRASES=["Um dia de cada vez também é um jeito de chegar.","Constância vence intensidade. Abre o caderno.","Você não precisa de vontade, precisa de começar.","Quem planta todo dia colhe sem susto.","O cansaço passa. O que você construiu fica.","Hoje conta. Mesmo se for pouco.","Seu futuro está sendo escrito agora, uma questão por vez.","Disciplina é cuidar de quem você vai ser.","Devagar ainda é para a frente.","Faça o próximo pomodoro. Só ele.","Você já venceu coisas mais difíceis que esta.","A prova é um dia. O preparo é todo dia.","Descansar também faz parte do plano.","Quem desistiu do cigarro pode tudo."];
+const VERS=[["Isaías 41:10","ISA",41,10],["Filipenses 4:13","PHP",4,13],["Josué 1:9","JOS",1,9],["Salmos 37:5","PSA",37,5],["Provérbios 16:3","PRO",16,3],["Jeremias 29:11","JER",29,11],["Romanos 8:28","ROM",8,28],["Salmos 23:1","PSA",23,1],["Mateus 6:33","MAT",6,33],["Isaías 40:31","ISA",40,31],["2 Timóteo 1:7","2TI",1,7],["Lamentações 3:22","LAM",3,22]];
+const doy=s=>diffD(P(s).getFullYear()+"-01-01",s);
+const frase=s=>FRASES[(doy(s)+P(s).getFullYear())%FRASES.length];
+
+/* ========== Bíblia: livros e plano 2027 ========== */
+const BK=[["Gênesis","GEN",50],["Êxodo","EXO",40],["Levítico","LEV",27],["Números","NUM",36],["Deuteronômio","DEU",34],["Josué","JOS",24],["Juízes","JDG",21],["Rute","RUT",4],["1 Samuel","1SA",31],["2 Samuel","2SA",24],["1 Reis","1KI",22],["2 Reis","2KI",25],["1 Crônicas","1CH",29],["2 Crônicas","2CH",36],["Esdras","EZR",10],["Neemias","NEH",13],["Ester","EST",10],["Jó","JOB",42],["Salmos","PSA",150],["Provérbios","PRO",31],["Eclesiastes","ECC",12],["Cânticos","SNG",8],["Isaías","ISA",66],["Jeremias","JER",52],["Lamentações","LAM",5],["Ezequiel","EZK",48],["Daniel","DAN",12],["Oseias","HOS",14],["Joel","JOL",3],["Amós","AMO",9],["Obadias","OBA",1],["Jonas","JON",4],["Miqueias","MIC",7],["Naum","NAM",3],["Habacuque","HAB",3],["Sofonias","ZEP",3],["Ageu","HAG",2],["Zacarias","ZEC",14],["Malaquias","MAL",4],
+["Mateus","MAT",28],["Marcos","MRK",16],["Lucas","LUK",24],["João","JHN",21],["Atos","ACT",28],["Romanos","ROM",16],["1 Coríntios","1CO",16],["2 Coríntios","2CO",13],["Gálatas","GAL",6],["Efésios","EPH",6],["Filipenses","PHP",4],["Colossenses","COL",4],["1 Tessalonicenses","1TH",5],["2 Tessalonicenses","2TH",3],["1 Timóteo","1TI",6],["2 Timóteo","2TI",4],["Tito","TIT",3],["Filemom","PHM",1],["Hebreus","HEB",13],["Tiago","JAS",5],["1 Pedro","1PE",5],["2 Pedro","2PE",3],["1 João","1JN",5],["2 João","2JN",1],["3 João","3JN",1],["Judas","JUD",1],["Apocalipse","REV",22]];
+const BIB={ARC:212,NVT:1930};
+const bURL=(code,c,v)=>{const ver=cfg().ver;return `https://www.bible.com/pt/bible/${BIB[ver]}/${code}.${c}${v?"."+v:""}.${ver}`};
+const flat=l=>{const a=[];l.forEach(b=>{for(let c=1;c<=b[2];c++)a.push([b,c])});return a};
+const OTc=flat(BK.slice(0,39).filter(b=>b[1]!=="PRO")),NTc=flat(BK.slice(39));
+const Y0="2027-01-01",PLAN={};
+{let wk=[];for(let i=0;i<365;i++){const d=addD(Y0,i);if(P(d).getDay()%6)wk.push(d)}
+ for(let i=0;i<365;i++){const d=addD(Y0,i);PLAN[d]={ot:OTc.slice(Math.floor(i*OTc.length/365),Math.floor((i+1)*OTc.length/365)),nt:[]}}
+ wk.forEach((d,i)=>{if(NTc[i])PLAN[d].nt=[NTc[i]]})}
+function chLabel(list){const g=[];list.forEach(([b,c])=>{const l=g[g.length-1];if(l&&l.b===b&&l.e===c-1)l.e=c;else g.push({b,s:c,e:c})});
+  return g.map(x=>`<a href="${bURL(x.b[1],x.s)}" target="_blank" rel="noopener">${esc(x.b[0])} ${x.s}${x.e>x.s?"–"+x.e:""}</a>`).join("; ")}
+const pvList=s=>{const d=P(s),n=d.getDate(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();const a=[n];if(n===last)for(let i=n+1;i<=31;i++)a.push(i);return a};
+const pvLabel=s=>pvList(s).map(n=>`<a href="${bURL("PRO",n)}" target="_blank" rel="noopener">Provérbios ${n}</a>`).join(", ");
+
+/* ========== estudos: tempo e questões ========== */
+const subjects=()=>{const s=cfg().subj;return Array.isArray(s)&&s.length?s:DEFSUBJ};
+const studySec=d=>Object.values(day(d).study||{}).reduce((a,b)=>a+b,0);
+function addStudy(d,subj,sec){const o={...(day(d).study||{})};o[subj]=(o[subj]||0)+sec;setDay(d,"study",o)}
+/* OAB: as respostas guardam o dia em que foram dadas */
+const oabSt=()=>S.oab||{"m:V1":1,"m:V2":1,"m:V3":1};
+function qDay(d){let n=0,a=0;const q=day(d).q||{};Object.values(q).forEach(([x,y])=>{n+=x;a+=y});
+  const st=oabSt();for(const k in st)if(k.startsWith("t:")&&st[k]===d){const id=k.slice(2),qq=QIDX[id];if(qq&&st["a:"+id]){n++;if(st["a:"+id]===qq.g)a++}}
+  return {n,a}}
+
+/* ========== POMODORO ========== */
+const pomo={mode:"foco",run:false,left:null,last:0,acc:0,cycles:0};
+let actx=null;
+const dur=m=>{const c=cfg();return (m==="foco"?num(c.pomo)||25:m==="pausa"?num(c.brk)||5:num(c.lbrk)||15)*60};
+function beep(){try{if(!actx)return;[0,.25,.5].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.18,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+t+.2);o.connect(g).connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.22)})}catch(e){}}
+function flush(){if(pomo.acc>=1){const s=Math.floor(pomo.acc);addStudy(today(),$("#pSubj").value||subjects()[0],s);pomo.acc-=s}}
+function tick(){
+  if(pomo.run){const now=Date.now(),dt=(now-pomo.last)/1000;pomo.last=now;pomo.left-=dt;if(pomo.mode==="foco")pomo.acc+=Math.max(0,dt+Math.min(0,pomo.left));
+    if(pomo.acc>=15)flush();
+    if(pomo.left<=0){flush();beep();if(pomo.mode==="foco"){pomo.cycles++;pomo.mode=pomo.cycles%4===0?"longa":"pausa"}else pomo.mode="foco";pomo.left=dur(pomo.mode);if(cur==="estudos")R.estudos();else drawPomo()}}
+  drawPomo();
+  if(cur==="saude")drawSmoke();
+}
+function drawPomo(){
+  const total=dur(pomo.mode),left=pomo.left??total,l=Math.max(0,Math.ceil(left));
+  $("#pTime").textContent=pad(Math.floor(l/60))+":"+pad(l%60);
+  $("#pMode").textContent=pomo.mode==="foco"?"Foco":pomo.mode==="pausa"?"Pausa curta":"Pausa longa";
+  $("#pRing").style.strokeDashoffset=552.9*(1-left/total);
+  $("#pGo").textContent=pomo.run?"Pausar":pomo.left!=null&&pomo.left<total?"Continuar":"Começar";
+  document.title=pomo.run?`${pad(Math.floor(l/60))}:${pad(l%60)} · ${pomo.mode==="foco"?"Foco":"Pausa"}`:"Minha vida 2027";
+}
+$("#pGo").onclick=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume?.()}catch(e){}
+  if(pomo.run){pomo.run=false;flush()}else{if(pomo.left==null)pomo.left=dur(pomo.mode);pomo.run=true;pomo.last=Date.now()}drawPomo();R.estudos()};
+$("#pReset").onclick=()=>{flush();pomo.run=false;pomo.left=null;drawPomo();R.estudos()};
+$("#pSkip").onclick=()=>{flush();pomo.run=false;pomo.mode=pomo.mode==="foco"?"pausa":"foco";pomo.left=null;R.estudos()};
+$("#pModes").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;flush();pomo.run=false;pomo.mode=b.dataset.m;pomo.left=null;R.estudos()};
+addEventListener("visibilitychange",()=>{if(document.hidden)flush()});
+addEventListener("pagehide",flush);
+
+/* ========== RENDER ========== */
+const R={};
+const fillSel=(sel,list,v)=>{const e=$(sel),keep=v??e.value;e.innerHTML=list.map(s=>`<option>${esc(s)}</option>`).join("");if(list.includes(keep))e.value=keep};
+
+R.inicio=()=>{
+  const t=today(),c=cfg(),h=new Date().getHours();
+  $("#hDate").textContent=longD(t);
+  $("#hHi").textContent=(h<12?"Bom dia":h<18?"Boa tarde":"Boa noite")+", "+(c.name||"Maria");
+  $("#hSub").textContent=frase(t);
+  $("#hSmoke").textContent=Math.max(0,diffD(c.quit||"2026-12-07",t));
+  const oab=diffD(t,"2027-01-10");
+  if(oab>=0){$("#hOab").textContent=oab;$("#hOabL").textContent="dias até a OAB 48"}else{const s=diffD(t,"2027-02-28");$("#hOab").textContent=Math.max(0,s);$("#hOabL").textContent="dias até a 2ª fase"}
+  $("#hMin").textContent=Math.round((studySec(t)+(pomo.mode==="foco"?pomo.acc:0))/60);
+  $("#hQ").textContent=qDay(t).n;
+  $("#iVer").textContent=c.ver;
+  const bd=day(t).bib||{},pl=PLAN[t];
+  let bi=`<ul class="list">${ckLi("pv",bd.pv,"Provérbio do dia",pvLabel(t))}`;
+  if(pl)bi+=ckLi("ot",bd.ot,"Antigo Testamento",chLabel(pl.ot))+(pl.nt.length?ckLi("nt",bd.nt,"Novo Testamento",chLabel(pl.nt)):"");
+  else bi+=`<li><span class="sm mute">O plano da Bíblia toda começa em 1º de janeiro. Até lá: Jeremias e Mateus.</span></li>`;
+  $("#iBib").innerHTML=bi+"</ul>";
+  drawWater("#iWater","#iWaterL",t);
+  const mo=day(t).mot;$("#iMotB").textContent=mo?mo+" de 5":"como está?";
+  $("#iMot").textContent=frase(addD(t,3));
+  $("#iMotC").innerHTML=[1,2,3,4,5].map(n=>`<button class="chip ${mo==n?"on":""}" data-mot="${n}">${n}</button>`).join("");
+  weekBars("#iWeek",monday(t),t);
+  const wk=weekStats(monday(t));$("#iWeekT").textContent=`${hm(wk.sec)} nesta semana · ${wk.q} questões`;
+  const dd=day(t),items=[["Pomodoro de estudo",studySec(t)>0],["Questões do dia",qDay(t).n>0],["Treino",(dd.tr||[]).length>0],[`Água (${c.water} L)`,(dd.water||0)>=num(c.water)*1000],["Comer bem",dd.food==="bem"],["Leitura da Bíblia",!!bd.pv],["Diário",!!(dd.journal||dd.under)],["Dormir na hora",!!dd.sleep]];
+  $("#iCkN").textContent=items.filter(x=>x[1]).length+" de "+items.length;
+  $("#iCk").innerHTML=items.map(([n,ok])=>`<li class="${ok?"ck done":"ck"}"><span class="badge ${ok?"":"g"}">${ok?"feito":"falta"}</span><span>${esc(n)}</span></li>`).join("");
+};
+function ckLi(k,on,lab,html){return `<li><label class="ck ${on?"done":""}"><input type="checkbox" data-bib="${k}" ${on?"checked":""}><span class="read"><span class="sm mute">${lab}</span>${html}</span></label></li>`}
+function drawWater(box,lab,d){const c=cfg(),B=1200,goal=Math.max(1,Math.ceil(num(c.water)*1000/B)),ml=day(d).water||0,bt=ml/B;
+  $(box).innerHTML=Array.from({length:Math.max(goal,Math.ceil(bt))},(_,i)=>{const f=Math.max(0,Math.min(1,bt-i));return `<i class="${f>=1?"f":""}" style="--f:${f.toFixed(2)}"></i>`}).join("");
+  const nb=Math.round(bt*10)/10;
+  $(lab).textContent=(ml/1000).toLocaleString("pt-BR")+" de "+num(c.water).toLocaleString("pt-BR")+" L · "+nb.toLocaleString("pt-BR")+(nb===1?" garrafa":" garrafas")}
+function weekStats(mon){let sec=0,q=0,a=0;const sub={};for(let i=0;i<7;i++){const d=addD(mon,i);sec+=studySec(d);const x=qDay(d);q+=x.n;a+=x.a;const st=day(d).study||{};for(const k in st)sub[k]=(sub[k]||0)+st[k]}return {sec,q,a,sub}}
+function weekBars(box,mon,t){const v=[];for(let i=0;i<7;i++){const d=addD(mon,i);v.push([d,studySec(d)/3600])}const mx=Math.max(1,...v.map(x=>x[1]));
+  $(box).innerHTML=v.map(([d,h])=>`<div class="${d===t?"td":""}"><span>${h>=.05?h.toFixed(1).replace(".",","):""}</span><i style="height:${h/mx*100}%"></i><span>${WD[P(d).getDay()]}</span></div>`).join("")}
+
+let wkOff=0;
+R.estudos=()=>{
+  const t=today(),subs=subjects();
+  fillSel("#pSubj",subs);fillSel("#qSubj",subs);fillSel("#mSubj",subs);
+  $("#pModes").innerHTML=[["foco","Foco "+(num(cfg().pomo)||25)],["pausa","Pausa "+(num(cfg().brk)||5)],["longa","Longa "+(num(cfg().lbrk)||15)]].map(([k,n])=>`<button class="chip ${pomo.mode===k?"on":""}" data-m="${k}">${n} min</button>`).join("");
+  drawPomo();
+  $("#pInfo").textContent=`Hoje: ${hm(studySec(t))} de estudo · ${pomo.cycles} pomodoros nesta sessão. A cada 4 focos vem uma pausa longa.`;
+  const q=day(t).q||{},oq=qDay(t);
+  $("#qTot").textContent=oq.n+" feitas · "+(oq.n?Math.round(oq.a/oq.n*100):0)+"%";
+  const ql=Object.entries(q);
+  const oabN=oq.n-ql.reduce((s,[,v])=>s+v[0],0);
+  $("#qList").innerHTML=ql.map(([s,[n,a]])=>`<li><span>${esc(s)}</span><span class="mute sm">${a} de ${n}</span><button class="xb x" data-qdel="${esc(s)}" aria-label="Apagar">×</button></li>`).join("")+(oabN>0?`<li><span>Treino OAB</span><span class="mute sm">${oabN} respondidas</span></li>`:"")||`<li class="empty">Nenhuma questão lançada hoje.</li>`;
+  const st=day(t).study||{};
+  $("#sToday").innerHTML=Object.entries(st).sort((a,b)=>b[1]-a[1]).map(([s,v])=>`<li><span>${esc(s)}</span><span class="mute sm x">${hm(v)}</span></li>`).join("")||`<li class="empty">Sem estudo registrado hoje.</li>`;
+  const mon=addD(monday(t),wkOff*7),w=weekStats(mon);
+  $("#wkL").textContent=fmtD(mon)+" a "+fmtD(addD(mon,6));
+  $("#wH").textContent=(w.sec/3600).toFixed(1).replace(".",",");$("#wQ").textContent=w.q;$("#wP").textContent=w.q?Math.round(w.a/w.q*100):"–";
+  weekBars("#wBars",mon,t);
+  const se=Object.entries(w.sub).sort((a,b)=>b[1]-a[1]),mx=se[0]?.[1]||1;
+  $("#wSubj").innerHTML=se.map(([s,v])=>`<div><span>${esc(s)}</span><s><i style="width:${v/mx*100}%"></i></s><span class="sm mute">${hm(v)}</span></div>`).join("")||`<p class="empty">Nenhuma matéria estudada nesta semana ainda.</p>`;
+};
+$("#qAdd").onclick=()=>{const n=Math.round(num($("#qN").value)),a=Math.min(n,Math.round(num($("#qA").value)));if(!n)return;const t=today(),q={...(day(t).q||{})},s=$("#qSubj").value,o=q[s]||[0,0];q[s]=[o[0]+n,o[1]+a];setDay(t,"q",q);$("#qN").value="";$("#qA").value="";R.estudos()};
+$("#mAdd").onclick=()=>{const m=num($("#mMin").value);if(m<=0)return;addStudy(today(),$("#mSubj").value,Math.round(m*60));$("#mMin").value="";R.estudos()};
+
+/* ---------- Saúde ---------- */
+const TRT=["Musculação","Corrida","CrossFit","Hyrox","Cardio","Caminhada","Outro"];
+let trSel="CrossFit";
+const hDay=()=>$("#hDay").value||today();
+function drawSmoke(){const c=cfg(),q=P(c.quit||"2026-12-07"),ms=Math.max(0,Date.now()-q.getTime()),dd=Math.floor(ms/864e5),hh=Math.floor(ms/36e5)%24,mm=Math.floor(ms/6e4)%60;
+  $("#smD").textContent=dd;$("#smH").textContent=pad(hh)+":"+pad(mm);}
+R.saude=()=>{
+  const d=hDay(),o=day(d),c=cfg();
+  if(!$("#hDay").value)$("#hDay").value=d;
+  drawSmoke();$("#smSince").textContent="desde "+fmtD(c.quit||"2026-12-07")+"/"+P(c.quit||"2026-12-07").getFullYear();
+  const days=diffD(c.quit||"2026-12-07",today()),M=[[1,"1 dia"],[3,"3 dias"],[7,"1 semana"],[14,"2 semanas"],[30,"1 mês"],[60,"2 meses"],[90,"3 meses"],[180,"6 meses"],[365,"1 ano"]];
+  $("#smMs").innerHTML=M.map(([n,l])=>`<span class="${days>=n?"ok":""}">${l}</span>`).join("");
+  const cig=num(c.cig),pk=num(c.pack);
+  $("#smMoney").textContent=cig?`${Math.round(days*cig)} cigarros que você não fumou`+(pk?` · ${brl(days*cig/20*pk)} que ficaram no bolso`:""):"Coloque em Ajustes quantos cigarros fumava por dia para ver quantos deixou de fumar e quanto economizou.";
+  $("#trType").innerHTML=TRT.map(t=>`<button class="chip ${trSel===t?"on":""}" data-tr="${t}">${t}</button>`).join("");
+  const tr=o.tr||[];$("#trN").textContent=tr.length?tr.length+" hoje":"nenhum ainda";
+  $("#trList").innerHTML=tr.map((x,i)=>`<li><span class="badge">${esc(x.t)}</span><span>${x.min?esc(x.min)+" min":""}${x.km?" · "+esc(x.km)+" km":""}${x.n?" · "+esc(x.n):""}</span><button class="xb x" data-trdel="${i}" aria-label="Apagar">×</button></li>`).join("");
+  $("#food").innerHTML=[["bem","Comi bem"],["ok","Mais ou menos"],["mal","Comi mal"]].map(([k,n])=>`<button class="chip ${o.food===k?"on":""}" data-food="${k}">${n}</button>`).join("");
+  $$("#v-saude [data-day]").forEach(e=>{if(document.activeElement!==e)e.value=o[e.dataset.day]??""});
+  drawWater("#wa","#waL",d);
+  $$("#v-saude [data-scale]").forEach(e=>{const f=e.dataset.scale;e.innerHTML=[1,2,3,4,5].map(n=>`<button class="${o[f]==n?"on":""}" data-sc="${f}" data-n="${n}">${n}</button>`).join("")});
+  $("#moP").textContent=frase(addD(d,5));
+  drawWeight();
+  const mon=monday(d);let tc={},wa=0,sl=0,sn=0,fb=0;for(let i=0;i<7;i++){const x=day(addD(mon,i));(x.tr||[]).forEach(t=>tc[t.t]=(tc[t.t]||0)+1);wa+=x.water||0;if(x.sleep){sl+=num(x.sleep);sn++}if(x.food==="bem")fb++}
+  const tot=Object.values(tc).reduce((a,b)=>a+b,0);
+  $("#hWeek").innerHTML=[["Treinos",tot,7],["Dias comendo bem",fb,7],["Água (L/dia)",+(wa/7000).toFixed(1),num(c.water)],["Sono (h/noite)",sn?+(sl/sn).toFixed(1):0,8]].map(([n,v,m])=>`<div><span>${n}</span><s><i style="width:${Math.min(100,v/m*100)}%"></i></s><span class="sm mute">${String(v).replace(".",",")}</span></div>`).join("")+(tot?`<p class="sm mute" style="margin:4px 0 0">${Object.entries(tc).map(([k,v])=>esc(k)+" "+v+"×").join(" · ")}</p>`:"");
+  const MF=[["waist","Cintura"],["hip","Quadril"],["abd","Abdômen"],["chest","Busto"],["arm","Braço"],["thigh","Coxa"]];
+  if(!$("#medF").children.length)$("#medF").innerHTML=MF.map(([k,n])=>`<label class="f">${n}<input type="number" step="0.1" min="0" id="md-${k}" inputmode="decimal"></label>`).join("");
+  const meds=Object.entries(S).filter(([k])=>k.startsWith("med_")).map(([k,v])=>({k,...v})).sort((a,b)=>b.d.localeCompare(a.d));
+  $("#medT").innerHTML=`<thead><tr><th>Data</th>${MF.map(m=>`<th>${m[1]}</th>`).join("")}<th></th></tr></thead><tbody>${meds.map(m=>`<tr><td>${fmtD(m.d)}/${P(m.d).getFullYear()}</td>${MF.map(([k])=>`<td>${m[k]!=null?String(m[k]).replace(".",","):""}</td>`).join("")}<td><button class="xb" data-del="${m.k}" aria-label="Apagar">×</button></td></tr>`).join("")||`<tr><td colspan="8" class="empty">Nenhuma medida ainda.</td></tr>`}</tbody>`;
+};
+function drawWeight(){const svg=$("#wtChart"),pts=Object.keys(S).filter(k=>k.startsWith("d_")&&S[k].kg).sort().slice(-60).map(k=>[k.slice(2),num(S[k].kg)]);
+  const W=svg.clientWidth||300,H=160;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  if(pts.length<1){svg.innerHTML=`<text x="0" y="24" fill="currentColor" opacity=".55" font-size="13">Registre o peso para ver a linha.</text>`;$("#kgInfo").textContent="";return}
+  const ys=pts.map(p=>p[1]),mn=Math.min(...ys)-1,mx=Math.max(...ys)+1,x=i=>pts.length<2?W/2:8+i*(W-16)/(pts.length-1),y=v=>12+(mx-v)/(mx-mn)*(H-36);
+  svg.innerHTML=`<defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#f2c14e"/><stop offset="1" stop-color="#f08a5d"/></linearGradient></defs><polyline fill="none" stroke="url(#wg)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((p,i)=>x(i)+","+y(p[1])).join(" ")}"/>`+pts.map((p,i)=>i===pts.length-1||i===0?`<circle cx="${x(i)}" cy="${y(p[1])}" r="4" fill="#f08a5d"/><text x="${Math.min(W-40,Math.max(0,x(i)-18))}" y="${y(p[1])+(y(p[1])>H-40?-10:20)}" font-size="12.5" fill="currentColor">${String(p[1]).replace(".",",")} kg</text>`:"").join("")+`<text x="0" y="${H-4}" font-size="12" fill="currentColor" opacity=".55">${fmtD(pts[0][0])}</text><text x="${W-36}" y="${H-4}" font-size="12" fill="currentColor" opacity=".55">${fmtD(pts[pts.length-1][0])}</text>`;
+  const dlt=pts[pts.length-1][1]-pts[0][1];$("#kgInfo").textContent=pts.length>1?`${dlt>0?"+":""}${dlt.toFixed(1).replace(".",",")} kg desde ${fmtD(pts[0][0])}`:""}
+const wtRO=new ResizeObserver(()=>{if(cur==="saude")drawWeight()});wtRO.observe($("#wtChart"));
+$("#hDay").onchange=()=>R.saude();
+$("#trAdd").onclick=()=>{const d=hDay(),tr=[...(day(d).tr||[]),{t:trSel,min:$("#trMin").value,km:$("#trKm").value,n:$("#trNote").value.trim()}];setDay(d,"tr",tr);$("#trMin").value=$("#trKm").value=$("#trNote").value="";R.saude()};
+$("#medAdd").onclick=()=>{const o={d:hDay()};let any=false;["waist","hip","abd","chest","arm","thigh"].forEach(k=>{const v=$("#md-"+k).value;if(v!==""){o[k]=num(v);any=true}});if(!any)return;put("med_"+uid(),o);$$("#medF input").forEach(i=>i.value="");R.saude()};
+
+/* ---------- Bíblia ---------- */
+let edDay=null;
+const bDay=()=>$("#bDay").value||today();
+const CUR=[["Jeremias","JER",52],["Mateus","MAT",28]];
+R.biblia=()=>{
+  const t=today(),c=cfg(),bd=day(t).bib||{},pl=PLAN[t];
+  $("#verC").innerHTML=["ARC","NVT"].map(v=>`<button class="chip ${c.ver===v?"on":""}" data-ver="${v}">${v}</button>`).join("");
+  $("#bTodayT").textContent="Leitura de "+longD(t).split(",")[0];
+  let h=ckLi("pv",bd.pv,"Provérbio do dia",pvLabel(t));
+  if(pl)h+=ckLi("ot",bd.ot,"Antigo Testamento",chLabel(pl.ot))+(pl.nt.length?ckLi("nt",bd.nt,"Novo Testamento",chLabel(pl.nt)):"");
+  else h+=`<li><span class="sm">O plano anual começa em 1º de janeiro de 2027. Até lá, siga em Jeremias e Mateus.</span></li>`;
+  const v=VERS[doy(t)%VERS.length];h+=`<li><span class="read"><span class="sm mute">Versículo para meditar</span><a href="${bURL(v[1],v[2],v[3])}" target="_blank" rel="noopener">${v[0]}</a></span></li>`;
+  $("#bToday").innerHTML=h;
+  const cr=S.cur||{};
+  $("#curR").innerHTML=CUR.map(([n,code,tot])=>{const r=cr[code]||[];return `<div style="margin-bottom:14px"><div class="hd" style="margin:0"><b style="font-weight:500">${n}</b><span class="sm mute">${r.length} de ${tot}</span></div><div class="prog"><i style="width:${r.length/tot*100}%"></i></div><div class="chg">${Array.from({length:tot},(_,i)=>`<button class="${r.includes(i+1)?"on":""}" data-cur="${code}" data-c="${i+1}" aria-label="${n} ${i+1}">${i+1}</button>`).join("")}</div></div>`}).join("");
+  const d=bDay();if(!$("#bDay").value)$("#bDay").value=d;
+  if(edDay!==d||!$$(".ed").some(e=>e===document.activeElement)){edDay=d;const o=day(d);$$(".ed").forEach(e=>e.innerHTML=clean(o[e.dataset.ed]||""))}
+  let done=0,tot=0;const ms=$("#planM");if(!ms.options.length){ms.innerHTML=MESL.map((m,i)=>`<option value="${i}">${m}</option>`).join("");ms.value=t>=Y0&&t<"2028-01-01"?P(t).getMonth():0}
+  for(const k in PLAN){const b=day(k).bib||{};tot+=1+(PLAN[k].nt.length?1:0);if(b.ot)done++;if(PLAN[k].nt.length&&b.nt)done++}
+  $("#planP").textContent=Math.round(done/tot*100)+"%";$("#planBar").style.width=done/tot*100+"%";
+  $("#bProgB").textContent=Math.round(done/tot*100)+"% do plano";
+  const mi=+ms.value;
+  $("#planL").innerHTML=Object.keys(PLAN).filter(k=>P(k).getMonth()===mi).map(k=>{const p=PLAN[k],b=day(k).bib||{};return `<li class="${k===t?"td":""}"><span class="dd2">${WD[P(k).getDay()]} ${fmtD(k)}</span><div style="flex:1"><label class="ck ${b.ot?"done":""}"><input type="checkbox" data-pl="${k}" data-k="ot" ${b.ot?"checked":""}><span class="read">${chLabel(p.ot)}</span></label>${p.nt.length?`<label class="ck ${b.nt?"done":""}"><input type="checkbox" data-pl="${k}" data-k="nt" ${b.nt?"checked":""}><span class="read">${chLabel(p.nt)}</span></label>`:""}</div></li>`}).join("");
+  if(!$("#fD").value)$("#fD").value=t;
+  const fs=Object.entries(S).filter(([k])=>k.startsWith("fast_")).map(([k,v])=>({k,...v})).sort((a,b)=>b.d.localeCompare(a.d));
+  $("#fastN").textContent=fs.filter(f=>f.d.startsWith("2027")).length+" em 2027";
+  $("#fL").innerHTML=fs.map(f=>`<li style="align-items:flex-start"><span class="badge ${f.d>t?"p":""}">${fmtD(f.d)}${f.d>t?" · marcado":""}</span><span><b style="font-weight:500">${esc(f.p||"Jejum")}</b><br><span class="sm mute">${esc(f.t)}${f.dur?" · "+esc(f.dur):""}${f.n?" · "+esc(f.n):""}</span></span><button class="xb x" data-del="${f.k}" aria-label="Apagar">×</button></li>`).join("")||`<li class="empty">Nenhum jejum registrado.</li>`;
+};
+const OKT=new Set(["B","STRONG","I","EM","U","BR","DIV","P","SPAN","MARK","FONT"]);
+function clean(html){const doc=new DOMParser().parseFromString("<div>"+html+"</div>","text/html");
+  const walk=n=>[...n.childNodes].map(c=>{if(c.nodeType===3)return esc(c.textContent);if(c.nodeType!==1)return "";const tg=c.tagName,inner=walk(c);if(!OKT.has(tg))return inner;
+    if(tg==="SPAN"||tg==="FONT"||tg==="MARK"){const bg=(c.style&&c.style.backgroundColor)||"";return /^rgba?\([\d.,\s]+\)$|^#[0-9a-f]{3,8}$/i.test(bg)?`<span style="background-color:${bg}">${inner}</span>`:inner}
+    const t=tg.toLowerCase();return t==="br"?"<br>":`<${t}>${inner}</${t}>`}).join("");
+  return walk(doc.body.firstChild)}
+$("#edTb").addEventListener("mousedown",e=>{if(e.target.closest("button"))e.preventDefault()});
+$("#edTb").onclick=e=>{const b=e.target.closest("button");if(!b)return;const sel=getSelection();if(!sel.rangeCount||!sel.anchorNode?.parentElement?.closest(".ed"))return;
+  try{document.execCommand("styleWithCSS",false,true);if(b.dataset.hl)document.execCommand("hiliteColor",false,b.dataset.hl);else document.execCommand(b.dataset.cmd)}catch(err){}
+  const ed=sel.anchorNode.parentElement.closest(".ed");if(ed)saveEd(ed)};
+const edT={};
+function saveEd(e){clearTimeout(edT[e.dataset.ed]);const d=bDay(),f=e.dataset.ed;edT[f]=setTimeout(()=>{const h=clean(e.innerHTML);setDay(d,f,e.textContent.trim()?h:"")},400)}
+$$(".ed").forEach(e=>e.addEventListener("input",()=>saveEd(e)));
+$("#bDay").onchange=()=>{edDay=null;R.biblia()};
+$("#planM").onchange=()=>R.biblia();
+$("#fAdd").onclick=()=>{const d=$("#fD").value||today();put("fast_"+uid(),{d,t:$("#fT").value,dur:$("#fDur").value.trim(),p:$("#fP").value.trim(),n:$("#fN").value.trim()});$("#fDur").value=$("#fP").value=$("#fN").value="";R.biblia()};
+
+/* ---------- Finanças ---------- */
+const FK=[["in","Entrou"],["out","Gastei"],["save","Guardei"]];
+const FC={in:["Salário","Estágio","Freela","Presente","Outro"],out:["Casa","Mercado","Transporte","Saúde","Academia","Estudos","Igreja e dízimo","Lazer","Roupas","Assinaturas","Outro"],save:["Reserva","Investimento","Meta específica"]};
+let fk="out";
+const fiM=()=>$("#fiM").value||today().slice(0,7);
+const fins=()=>Object.entries(S).filter(([k])=>k.startsWith("fin_")).map(([k,v])=>({k,...v}));
+R.financas=()=>{
+  const c=cfg(),m=fiM();if(!$("#fiM").value)$("#fiM").value=m;if(!$("#fiD").value)$("#fiD").value=today();
+  $("#fiK").innerHTML=FK.map(([k,n])=>`<button class="chip ${fk===k?"on":""}" data-fk="${k}">${n}</button>`).join("");
+  fillSel("#fiC",FC[fk]);
+  const all=fins(),y=all.filter(f=>f.d.startsWith("2027")),saved=y.filter(f=>f.kind==="save").reduce((a,f)=>a+f.v,0),goal=num(c.goal);
+  if(document.activeElement!==$("#fiGoal"))$("#fiGoal").value=c.goal||"";
+  $("#fiSaved").textContent=brl(saved);
+  $("#fiSavedL").textContent=goal?`${Math.round(saved/goal*100)}% da meta de ${brl(goal)}`:"Defina abaixo quanto quer guardar em 2027.";
+  $("#fiGoalL").textContent=goal?brl(goal/12)+" por mês":"";
+  $("#fiBar").style.width=goal?Math.min(100,saved/goal*100)+"%":"0";
+  const mm=all.filter(f=>f.d.startsWith(m)),sum=k=>mm.filter(f=>f.kind===k).reduce((a,f)=>a+f.v,0),inn=sum("in"),out=sum("out"),sv=sum("save");
+  $("#fiStats").innerHTML=[["Entrou",inn],["Gastei",out],["Guardei",sv],["Sobrou",inn-out-sv]].map(([n,v])=>`<div class="card stat"><span>${n} em ${MESL[+m.slice(5)-1]}</span><b class="dot" style="font-size:clamp(26px,3.4vw,36px);margin-top:6px">${brl(v)}</b></div>`).join("");
+  const mg=goal/12;$("#fiMonthGoal").textContent=goal?"meta "+brl(mg)+" por mês":"";
+  const per=MES.map((n,i)=>[n,y.filter(f=>f.kind==="save"&&+f.d.slice(5,7)===i+1).reduce((a,f)=>a+f.v,0)]),mx=Math.max(mg||1,...per.map(p=>p[1]));
+  $("#fiBars").innerHTML=per.map(([n,v],i)=>`<div class="${"2027-"+pad(i+1)===m?"td":""}"><span>${v?Math.round(v):""}</span><i style="height:${v/mx*100}%"></i><span>${n}</span></div>`).join("");
+  const cat={};mm.filter(f=>f.kind==="out").forEach(f=>cat[f.cat]=(cat[f.cat]||0)+f.v);const ce=Object.entries(cat).sort((a,b)=>b[1]-a[1]),cm=ce[0]?.[1]||1;
+  $("#fiCat").innerHTML=ce.map(([k,v])=>`<div><span>${esc(k)}</span><s><i style="width:${v/cm*100}%"></i></s><span class="sm mute">${brl(v)}</span></div>`).join("")||`<p class="empty">Nenhum gasto neste mês.</p>`;
+  $("#fiT").innerHTML=`<thead><tr><th>Data</th><th>Tipo</th><th>Categoria</th><th>Descrição</th><th>Valor</th><th></th></tr></thead><tbody>${mm.sort((a,b)=>b.d.localeCompare(a.d)).map(f=>`<tr><td>${fmtD(f.d)}</td><td>${FK.find(x=>x[0]===f.kind)[1]}</td><td>${esc(f.cat)}</td><td>${esc(f.desc)}</td><td>${f.kind==="out"?"−":""}${brl(f.v)}</td><td><button class="xb" data-del="${f.k}" aria-label="Apagar">×</button></td></tr>`).join("")||`<tr><td colspan="6" class="empty">Nada lançado neste mês.</td></tr>`}</tbody>`;
+};
+$("#fiM").onchange=()=>R.financas();
+$("#fiGoal").oninput=e=>{setCfg("goal",e.target.value)};$("#fiGoal").onchange=()=>R.financas();
+$("#fiAdd").onclick=()=>{const v=num($("#fiV").value);if(v<=0)return;put("fin_"+uid(),{d:$("#fiD").value||today(),kind:fk,v,cat:$("#fiC").value,desc:$("#fiDesc").value.trim()});$("#fiV").value=$("#fiDesc").value="";R.financas()};
+
+/* ---------- Metas ---------- */
+const SUG=[
+ {title:"Passar na 1ª fase da OAB 48",area:"OAB",due:"2027-01-10",steps:["Terminar os módulos do Treino OAB até 04/01","Fazer os 2 simulados completos","Revisar o caderno de erros","Fazer a prova em 10/01"]},
+ {title:"Passar na 2ª fase da OAB 48",area:"OAB",due:"2027-02-28",steps:["Escolher a área da peça logo depois da 1ª fase","Separar o Vade Mecum permitido pelo edital","Treinar uma peça completa por semana","Fazer as questões discursivas de provas anteriores"]},
+ {title:"Analista Processual da PGE-RJ",area:"Concurso",due:"",steps:["Ler o último edital (2022, Cebraspe) e listar as matérias","Acompanhar a publicação do novo edital","Montar o cronograma pelo edital novo","Resolver questões no estilo certo ou errado do Cebraspe toda semana"]},
+ {title:"Escolher minha área no Direito",area:"Carreira",due:"2027-06-30",steps:["Listar 3 áreas que me interessam","Conversar com 2 pessoas que trabalham em cada uma","Fazer um curso curto na área escolhida","Decidir o foco até junho"]},
+ {title:"Guardar dinheiro todo mês",area:"Finanças",due:"2027-12-31",steps:["Definir a meta de reserva em Finanças","Guardar no dia em que o dinheiro entra","Revisar os gastos no fim de cada mês"]},
+ {title:"Ler a Bíblia toda em 2027",area:"Fé",due:"2027-12-31",steps:["Terminar Jeremias e Mateus até 31/12","Seguir o plano diário","Escrever no diário o que entendi"]},
+ {title:"Um ano inteiro sem fumar",area:"Saúde",due:"2027-12-07",steps:["1 mês: 07/01","6 meses: 07/06","1 ano: 07/12"]}];
+const goals=()=>Object.entries(S).filter(([k])=>k.startsWith("goal_")).map(([k,v])=>({k,...v})).sort((a,b)=>(a.due||"9").localeCompare(b.due||"9"));
+R.metas=()=>{
+  const t=today(),ev=[["2026-12-07","Parei de fumar"],["2027-01-01","Começa o plano da Bíblia toda"],["2027-01-10","OAB 48 · 1ª fase"],["2027-02-28","OAB 48 · 2ª fase (data provável)"],["","PGE-RJ · edital ainda não publicado"],["2027-12-31","Fim do ano: conferir as metas"]];
+  $("#tl").innerHTML=ev.map(([d,n])=>`<div><b>${d?fmtD(d)+(d<"2027"?"/26":""):"a definir"}</b><span>${esc(n)}${d&&d>=t?` <span class="sm mute">· faltam ${diffD(t,d)} dias</span>`:""}</span></div>`).join("");
+  if(document.activeElement!==$("#vis"))$("#vis").value=S.vis||"";
+  const g=goals(),have=new Set(g.map(x=>x.title));const rest=SUG.filter(s=>!have.has(s.title));
+  $("#sugBox").style.display=rest.length?"":"none";
+  $("#sugBox").innerHTML=`<div class="hd"><h3>Sugestões para começar</h3><span class="sm mute">toque para trazer e depois edite como quiser</span></div><div class="chips">${rest.map(s=>`<button class="chip" data-sug="${esc(s.title)}">+ ${esc(s.title)}</button>`).join("")}</div>`;
+  $("#gL").innerHTML=g.map(x=>{const st=x.steps||[],dn=st.filter(s=>s.ok).length;return `<div class="goal" data-g="${x.k}">
+    <div class="hd" style="margin-bottom:6px"><span class="badge ${x.area==="Fé"||x.area==="Saúde"?"p":""} area">${esc(x.area||"Meta")}</span><button class="xb" data-del="${x.k}" aria-label="Apagar meta">×</button></div>
+    <input data-gf="title" value="${esc(x.title)}" aria-label="Meta" style="font-family:'Instrument Serif',serif;font-size:22px;border:0;background:none;padding:0;min-height:36px">
+    <div class="row" style="margin:6px 0"><label class="f">Área<input data-gf="area" value="${esc(x.area||"")}"></label><label class="f">Prazo<input type="date" data-gf="due" value="${esc(x.due||"")}"></label></div>
+    <div class="prog"><i style="width:${st.length?dn/st.length*100:0}%"></i></div><p class="sm mute" style="margin:4px 0">${dn} de ${st.length} passos${x.due&&x.due>=t?` · faltam ${diffD(t,x.due)} dias`:""}</p>
+    ${st.map((s,i)=>`<label class="ck ${s.ok?"done":""}"><input type="checkbox" data-gs="${i}" ${s.ok?"checked":""}><span>${esc(s.t)}</span><button class="xb" data-gsd="${i}" aria-label="Apagar passo" style="margin-left:auto">×</button></label>`).join("")}
+    <div class="row" style="margin-top:6px"><input placeholder="Novo passo" data-gnew aria-label="Novo passo"><button class="btn sm" data-gadd style="flex:none">+</button></div></div>`}).join("")||`<p class="empty">Nenhuma meta ainda. Traga uma sugestão acima ou crie a sua.</p>`;
+};
+$("#vis").oninput=e=>put("vis",e.target.value);
+$("#gNew").onclick=()=>{put("goal_"+uid(),{title:"Nova meta",area:"",due:"",steps:[]});R.metas()};
+
+/* ---------- Ajustes ---------- */
+R.ajustes=()=>{const c=cfg();$$("[data-cfg]").forEach(e=>{if(document.activeElement!==e)e.value=c[e.dataset.cfg]??""});if(document.activeElement!==$("#subjT"))$("#subjT").value=subjects().join("\n");setSync($("#sync").textContent)};
+$$("[data-cfg]").forEach(e=>e.addEventListener("input",()=>{setCfg(e.dataset.cfg,e.value);if(e.dataset.cfg==="name")drawMe()}));
+$("#subjT").oninput=e=>setCfg("subj",e.target.value.split("\n").map(s=>s.trim()).filter(Boolean));
+const backup=()=>JSON.stringify({app:"vida2027",v:1,at:new Date().toISOString(),data:S},null,1);
+$("#bkCopy").onclick=async()=>{try{await navigator.clipboard.writeText(backup());$("#bkMsg").textContent="Backup copiado. Cole num arquivo de notas ou mande para você mesma."}catch(e){$("#bkMsg").textContent="Não consegui copiar aqui. Use Baixar arquivo."}};
+$("#bkDown").onclick=async()=>{const dl=window.claude?.use?await window.claude.use("downloads").catch(()=>null):null;if(dl){try{await dl.save({filename:"minha-vida-2027-backup-"+today()+".json",data:backup()});$("#bkMsg").textContent="Arquivo salvo."}catch(e){$("#bkMsg").textContent="O download não foi feito. Use Copiar backup."}return}try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([backup()],{type:"application/json"}));a.download="minha-vida-2027-backup-"+today()+".json";document.body.append(a);a.click();a.remove();$("#bkMsg").textContent="Se o download não começou, use Copiar backup."}catch(e){$("#bkMsg").textContent="Download bloqueado aqui. Use Copiar backup."}};
+$("#bkIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const data=j.data||j;if(typeof data!=="object")throw 0;Object.entries(data).forEach(([k,v])=>{if(/^(cfg|oab|cur|vis|vm|d_|fin_|fast_|goal_|med_)/.test(k))put(k,v)});$("#bkMsg").textContent="Backup restaurado.";renderAll()}catch(err){$("#bkMsg").textContent="Esse arquivo não parece um backup do app."}e.target.value=""};
+function drawMe(){const n=cfg().name||"Maria";$("#meN").textContent=n;$("#avL").textContent=n.trim()[0]?.toUpperCase()||"M"}
+
+/* ========== eventos gerais ========== */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.act==="water"){const day0=cur==="saude"?hDay():today(),v=Math.max(0,(day(day0).water||0)+ +d.v);setDay(day0,"water",v);R[cur]()}
+  else if(d.mot){setDay(today(),"mot",+d.mot);R.inicio()}
+  else if(d.wk){wkOff+= +d.wk;if(wkOff>0)wkOff=0;R.estudos()}
+  else if(d.qdel!=null){const q={...(day(today()).q||{})};delete q[d.qdel];setDay(today(),"q",q);R.estudos()}
+  else if(d.tr){trSel=d.tr;R.saude()}
+  else if(d.trdel!=null){const dd=hDay(),tr=[...(day(dd).tr||[])];tr.splice(+d.trdel,1);setDay(dd,"tr",tr);R.saude()}
+  else if(d.food){const dd=hDay();setDay(dd,"food",day(dd).food===d.food?"":d.food);R.saude()}
+  else if(d.sc){const dd=hDay();setDay(dd,d.sc,day(dd)[d.sc]==d.n?"":+d.n);R.saude()}
+  else if(d.ver){setCfg("ver",d.ver);R.biblia()}
+  else if(d.cur){const cr={...(S.cur||{})},l=[...(cr[d.cur]||[])],n=+d.c,i=l.indexOf(n);if(i>=0)l.splice(i,1);else l.push(n);cr[d.cur]=l;put("cur",cr);R.biblia()}
+  else if(d.fk){fk=d.fk;R.financas()}
+  else if(d.del){put(d.del,undefined);R[cur]()}
+  else if(d.sug){const s=SUG.find(x=>x.title===d.sug);if(s)put("goal_"+uid(),{title:s.title,area:s.area,due:s.due,steps:s.steps.map(t=>({t,ok:false}))});R.metas()}
+  else if(d.gsd!=null||b.hasAttribute("data-gadd")){const g=b.closest("[data-g]"),k=g.dataset.g,o={...S[k]},st=[...(o.steps||[])];
+    if(d.gsd!=null){e.preventDefault();st.splice(+d.gsd,1)}else{const inp=g.querySelector("[data-gnew]");if(!inp.value.trim())return;st.push({t:inp.value.trim(),ok:false})}
+    o.steps=st;put(k,o);R.metas()}
+});
+document.addEventListener("change",e=>{const t=e.target,d=t.dataset;
+  if(d.bib){const dd=today(),b={...(day(dd).bib||{})};b[d.bib]=t.checked;setDay(dd,"bib",b);R[cur]()}
+  else if(d.pl){const b={...(day(d.pl).bib||{})};b[d.k]=t.checked;setDay(d.pl,"bib",b);R.biblia()}
+  else if(d.gs!=null){const k=t.closest("[data-g]").dataset.g,o={...S[k]},st=[...o.steps];st[+d.gs]={...st[+d.gs],ok:t.checked};o.steps=st;put(k,o);R.metas()}
+  else if(d.gf){R.metas()}
+});
+document.addEventListener("input",e=>{const t=e.target,d=t.dataset;
+  if(d.day){const dd=hDay();setDay(dd,d.day,t.type==="number"?(t.value===""?"":num(t.value)):t.value)}
+  else if(d.gf){const k=t.closest("[data-g]").dataset.g;put(k,{...S[k],[d.gf]:t.value})}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-gnew]")){e.target.closest("[data-g]").querySelector("[data-gadd]").click()}});
+
+/* ========== TREINO OAB (dados do artefato Treino OAB) ========== */
+const SUBJ=[["K","Constitucional"],["T","Trabalho"],["R","Processo do Trabalho"],["V","Civil"],["P","Processo Civil"],["N","Penal"],["Q","Processo Penal"],["D","Administrativo"],["E","Empresarial"],["X","Tributário"],["Z","Ética"]];
+const SN=Object.fromEntries(SUBJ);
+const M={
+K1:["K","M1 Direitos fundamentais",5],K2:["K","M2 Organização do Estado e processo legislativo",5],K3:["K","M3 Poder Legislativo",5],K4:["K","M4 Poder Executivo",5],K5:["K","M5 parte 1: Poder Judiciário",0],K6:["K","M5 parte 2: Controle de constitucionalidade",5],K7:["K","M6 Direitos sociais e ordem social",5],
+D1:["D","M1 Princípios, organização e terceiro setor",5],D2:["D","M2 Agentes públicos, Lei 8.112 e PAD",5],D3:["D","M3 Poderes, atos e processo administrativo",5],D4:["D","M4 Serviços públicos, concessões e PPP",5],D5:["D","M5 Licitações e contratos (Lei 14.133)",5],D6:["D","M6 Responsabilidade civil do Estado e improbidade",5],D7:["D","M7 Intervenção na propriedade e bens públicos",5],
+V1:["V","M1 Pessoas",5],V2:["V","M2 Família",5],V3:["V","M3 Sucessões",5],V4:["V","M4 Negócio jurídico e prescrição",5],V5:["V","M5 Obrigações",5],V6:["V","M6 Contratos",5],V7:["V","M7 Responsabilidade civil",5],V8:["V","M8 Direitos reais",5],
+P1:["P","M1 Procedimento comum I",5],P2:["P","M2 Procedimento comum II",5],P3:["P","M3 Hipoteca judiciária, apelação e agravo de instrumento",5],P4:["P","M4 Teoria geral dos recursos, embargos de declaração, agravo interno e recurso ordinário",5],P5:["P","M5 REsp e RE, ação rescisória e cumprimento de sentença",5],P6:["P","M6 Execução",5],P7:["P","M7 Competência, prazos, terceiros, tutela provisória, Juizados e monitória",5],
+N1:["N","M1 Corrupção, lesão culposa, reincidência e abuso de autoridade",5],N2:["N","M2 Teoria do crime",5],N3:["N","M3 Prescrição, omissão de socorro e Maria da Penha",5],N4:["N","M4 Ação penal na violência doméstica, faltas graves e furto",5],N5:["N","M5 Pena, regime, substituição e perdão judicial",5],N6:["N","M6 Nexo causal, roubo, extorsão e antifeminicídio",5],N7:["N","M7 Lei penal no tempo e no espaço, erro, imputabilidade e concursos",5],N8:["N","M8 Estelionato, receptação, imunidades e Lei de Drogas",5],
+Q1:["Q","M1 Juiz das garantias e inquérito",5],Q2:["Q","M2 Arquivamento, ANPP e ação penal",5],Q3:["Q","M3 Ação penal privada",5],Q4:["Q","M4 Ação subsidiária, flagrante, audiência de custódia e preventiva",5],Q5:["Q","M5 Prisão domiciliar, cautelares e RESE",5],Q6:["Q","M6 Recursos II",5],Q7:["Q","M7 Procedimentos, JECrim e Júri",5],Q8:["Q","M8 Competência, provas, nulidades, HC e revisão criminal",5],
+E1:["E","M1 Empresa, estabelecimento, registro e nome",5],E2:["E","M2 Quem não é empresário e sociedades sem personalidade",5],E3:["E","M3 Capacidade",5],E4:["E","M4 Sociedade limitada",5],E5:["E","M5 Falência e recuperação",5],E6:["E","M6 Títulos de crédito",5],E7:["E","M7 S.A. e propriedade industrial",5],
+T1:["T","M1 Responsabilidade do sócio e jornada",5],T2:["T","M2 Relação de emprego e intermitente",5],T3:["T","M3 Uniforme, remuneração e salário in natura",5],T4:["T","M4 Equiparação e férias",5],T5:["T","M5 Insalubridade e periculosidade",5],T6:["T","M6 Alteração, descontos, suspensão e normas coletivas",5],T7:["T","M7 Extinção, aviso prévio e estabilidades",5],T8:["T","M8 Terceirização, temporário, teletrabalho e doméstico",5],
+R1:["R","M1 Organização e competência",5],R2:["R","M2 Procedimentos",5],R3:["R","M3 Audiências I",5],R4:["R","M4 Audiências II",5],R5:["R","M5 Custas, honorários, gratuidade e perempção",5],R6:["R","M6 Recursos e execução",5],R7:["R","M7 Preparo e depósito recursal",5],R8:["R","M8 CPC subsidiário, prazos, jus postulandi, provas e acordo extrajudicial",5],
+X5:["X","M5 Processo tributário",5],X6:["X","M6 Espécies, impostos e Reforma",5],X7:["X","M7 Responsabilidade tributária",5],
+Z1:["Z","Revisão final (Ética já estudada)",0],X0:["X","M1 a M4 (já estudados): revisão",0],
+D0:["D","Outros temas de Administrativo",0],P0:["P","Outros temas de Processo Civil",0],N0:["N","Outros temas de Penal",0],Q0:["Q","Outros temas de Processo Penal",0],E0:["E","Outros temas de Empresarial",0],T0:["T","Outros temas de Trabalho",0],R0:["R","Outros temas de Processo do Trabalho",0]};
+const QD=[
+[38,1,"Z","Publicidade de sociedade de advogados","C",3],[38,2,"Z","Busca e apreensão em escritório","D",3],[38,3,"Z","Advocacia pro bono","B",3],[38,4,"Z","Direitos da advogada gestante","A",3],[38,5,"Z","Cancelamento da inscrição","C",3],[38,6,"Z","Bloqueio de bens e honorários","B",4],[38,7,"Z","Licenciamento do advogado","D",4],[38,8,"Z","Suspensão preventiva","B",4],
+[38,11,"K4","Estado de defesa","D",5],[38,12,"K2","Intervenção federal","C",5],[38,13,"K7","Taxa no ensino público","A",5],[38,14,"K1","Retroatividade e direito adquirido","C",5],[38,15,"K6","ADC e reclamação ao STF","C",6],[38,16,"K3","Imunidades de deputado estadual","A",6],
+[38,25,"X5","Consulta fiscal e juros de mora","C",8],[38,26,"X0","Majoração do II por decreto","D",8],[38,27,"X0","Decreto de IPTU e isenção","A",8],[38,28,"X6","Progressividade de contribuição previdenciária","D",8],[38,29,"X6","IPVA de bicicleta elétrica","C",9],
+[38,30,"D5","Diálogo competitivo","D",9],[38,31,"D7","Servidão administrativa","A",9],[38,32,"D2","Acesso à informação e progressão funcional","D",9],[38,33,"D6","Improbidade administrativa","A",10],[38,34,"D3","Delegação e avocação de competência","D",10],
+[38,37,"V2","Alimentos e prisão do devedor","D",11],[38,38,"V3","Direito real de habitação do cônjuge","A",11],[38,39,"V1","Alteração de prenome","C",11],[38,40,"V8","Passagem forçada","D",11],[38,41,"V5","Obrigações solidárias","B",11],[38,42,"V6","Fiança e benefício de ordem","A",12],
+[38,47,"E1","Firma individual","A",13],[38,48,"E6","Endosso e cláusula não à ordem","D",13],[38,49,"E4","Condomínio de quota social","B",13],[38,50,"E1","Registro público de empresas","A",13],
+[38,51,"P6","Execução para entrega de coisa certa","B",14],[38,52,"P5","Recurso extraordinário e repercussão geral","C",14],[38,53,"P1","Audiência de conciliação ou mediação","D",14],[38,54,"P2","Recusa a depoimento pessoal","D",14],[38,55,"P0","Honorários e gratuidade de justiça","A",15],[38,56,"P7","Ação de dissolução parcial de sociedade","B",15],
+[38,57,"N3","Homicídio culposo e omissão de socorro","A",16],[38,58,"N5","Benefícios penais na lesão corporal","B",16],[38,59,"N7","Erro de tipo","B",16],[38,60,"N4","Furto de energia e analogia","D",16],[38,61,"N1","Peculato culposo e reparação do dano","B",17],[38,62,"N7","Aborto consentido e ato infracional","B",17],
+[38,63,"Q3","Citação do querelado","C",17],[38,64,"Q8","Competência na violência doméstica","C",17],[38,65,"Q8","Receptação e prova","A",18],[38,66,"Q8","Sequestro de bens e embargos de terceiro","B",18],[38,67,"Q8","Prova obtida no celular","C",18],[38,68,"Q1","Indeferimento de inquérito policial","C",18],
+[38,71,"T8","Caseiro: categoria do trabalhador","D",19],[38,72,"T3","Substituição interina e salário","D",19],[38,73,"T2","Diretor não empregado e FGTS","B",19],[38,74,"T7","Morte do empregado e verbas rescisórias","B",20],[38,75,"T3","Tempo de troca de uniforme","B",20],
+[38,76,"R6","Embargos à execução","C",20],[38,77,"R3","Ausência do reclamante na audiência","A",20],[38,78,"R8","Homologação de acordo extrajudicial","C",21],[38,79,"R2","Sentença normativa em dissídio coletivo","A",21],[38,80,"R8","Litigância de má-fé","D",21],
+[39,1,"Z","Formado no exterior e estágio","C"],[39,2,"Z","Contrato de associação com sociedade de advogados","A"],[39,3,"Z","Colaboração premiada contra cliente","D"],[39,4,"Z","Desagravo público","D"],[39,5,"Z","Servidor público como sócio","A"],[39,6,"Z","Consultoria sem procuração","A"],[39,7,"Z","Atuação sem procuração por urgência","D"],[39,8,"Z","Direito de falar na audiência","B"],
+[39,11,"K2","Competência concorrente e pessoa com deficiência","B"],[39,12,"K1","Mandado de injunção","C"],[39,13,"K6","Efeito vinculante da ADI","B"],[39,14,"K5","Súmula vinculante","A"],[39,15,"K6","ADC e lei municipal","C"],[39,16,"K4","Governador e cargo em estatal","A"],
+[39,25,"X5","Protesto da CDA","C"],[39,26,"X7","Responsabilidade solidária no IPTU","C"],[39,27,"X6","Imposto de renda sobre verba renomeada","D"],[39,28,"X0","Imunidade de sindicato patronal","A"],[39,29,"X6","Empréstimo compulsório","D"],
+[39,30,"D4","PPP e autorização legislativa","A"],[39,31,"D3","Administração que descumpre súmula vinculante","D"],[39,32,"D5","Alienação de bens móveis: modalidade","A"],[39,33,"D5","Locação de imóvel por inexigibilidade","D"],[39,34,"D6","Acordo de leniência","C"],
+[39,37,"V5","Perecimento do bem e devedor em mora","D"],[39,38,"V4","Prescrição e absolutamente incapaz","B"],[39,39,"V5","Pagamento indevido por PIX","D"],[39,40,"V2","Curatela do ébrio habitual","C"],[39,41,"V8","Hipoteca e melhoramentos","D"],[39,42,"V2","Convivência com filhos e alimentos","C"],
+[39,47,"E0","Comissão sem cláusula del credere","A"],[39,48,"E5","Recuperação extrajudicial e créditos trabalhistas","A"],[39,49,"E1","Transformação de empresário individual","B"],[39,50,"E2","Sociedade simples como microempresa","D"],
+[39,51,"P5","Parcelamento no cumprimento de sentença","D"],[39,52,"P7","Desconsideração da personalidade jurídica","B"],[39,53,"P7","Tutela de urgência contra negativação","D"],[39,54,"P2","Prazo da contestação sem audiência","C"],[39,55,"P7","Ação de exigir contas","D"],[39,56,"P0","Homologação de sentença arbitral estrangeira","D"],
+[39,57,"N3","Prescrição e agente menor de 21","A"],[39,58,"N1","Atos infracionais e reincidência","A"],[39,59,"N1","Abuso de autoridade na prisão temporária","B"],[39,60,"N6","Induzimento ao suicídio","B"],[39,61,"N2","Desistência voluntária no furto","B"],[39,62,"N2","Legítima defesa de terceiro","D"],
+[39,63,"Q2","Cabimento do ANPP","C"],[39,64,"Q3","Exceção da verdade contra juiz federal","C"],[39,65,"N4","Remição de pena","C"],[39,66,"Q8","Acareação e não autoincriminação","D"],[39,67,"Q5","Recurso contra denegação de habeas corpus","A"],[39,68,"Q4","Receptação e flagrante","A"],
+[39,71,"T1","Exceções às horas extras","B"],[39,72,"T4","Férias do estudante e da família","D"],[39,73,"T6","Licenças e faltas justificadas","B"],[39,74,"T7","Estabilidades provisórias","B"],[39,75,"T6","Afastamento por acidente","A"],
+[39,76,"R8","Ordem de produção das provas","C"],[39,77,"R6","Recurso adesivo","C"],[39,78,"R6","Execução contra a Fazenda","B"],[39,79,"R5","Intérprete e gratuidade","A"],[39,80,"R0","Mandado de segurança contra auto de infração","A"],
+[40,1,"Z","Incompatibilidade e publicidade","C"],[40,2,"Z","Listas para tribunais","A"],[40,3,"Z","Agente policial e advocacia","C"],[40,4,"Z","Extinção do mandato","C"],[40,5,"Z","Processo disciplinar","A"],[40,6,"Z","Advogado associado","B"],[40,7,"Z","Prisão em flagrante de advogado","A"],[40,8,"Z","Advogada lactante em audiência","D"],
+[40,11,"K7","Acesso universal ao SUS","D"],[40,12,"K5","Alcance da súmula vinculante","B"],[40,13,"K2","Projeto com urgência constitucional","B"],[40,14,"K5","Emolumentos cartorários","B"],[40,15,"K4","Duração do estado de defesa","B"],[40,16,"K6","Controle judicial de PEC","D"],
+[40,25,"X6","Convênio para arrecadar ITR","B"],[40,26,"X6","Imunidade do ITBI","D"],[40,27,"X0","Imunidade de livros digitais","A"],[40,28,"X0","Isenção heterônoma","C"],[40,29,"X6","Imposto extraordinário de guerra","D"],
+[40,30,"D2","Comissão de PAD com servidor não estável","B"],[40,31,"D4","Permissão de serviço público","D"],[40,32,"D2","Extinção do cargo de servidor estável","D"],[40,33,"D2","Reversão","C"],[40,34,"D6","Lei Anticorrupção: dissolução","D"],
+[40,37,"V2","Deveres dos pais após o divórcio","A"],[40,38,"V2","Bem de família","B"],[40,39,"V1","Benfeitorias","C"],[40,40,"V6","Vícios redibitórios","C"],[40,41,"V2","Divórcio e partilha","B"],[40,42,"V4","Estado de perigo","C"],
+[40,47,"E1","Estabelecimento virtual","C"],[40,48,"E2","Sociedade em comum","A"],[40,49,"E7","Prazo das patentes","A"],[40,50,"E5","Guarda dos bens na falência","B"],
+[40,51,"P7","Tutela cautelar antecedente","C"],[40,52,"P0","Advogado sem procuração","A"],[40,53,"P6","Intimação eletrônica e embargos da Fazenda","D"],[40,54,"P6","Ato atentatório à dignidade da justiça","B"],[40,55,"P4","Recurso depois dos embargos de declaração","B"],[40,56,"P5","REsp intempestivo e repetitivos","D"],
+[40,57,"N3","Descumprimento de medida protetiva","A"],[40,58,"N1","Corrupção ativa","D"],[40,59,"N1","Lesão corporal culposa","A"],[40,60,"N4","Furto tentado","A"],[40,61,"N6","Concausa superveniente","B"],[40,62,"N6","Extorsão com restrição da liberdade","D"],
+[40,63,"Q8","Interceptação telefônica","A"],[40,64,"Q7","Recurso contra rejeição de queixa no JECrim","B"],[40,65,"Q7","Algemas no Júri","B"],[40,66,"N5","Doença mental na execução","A"],[40,67,"Q2","Ação penal: honra de servidor","C"],[40,68,"Q5","Prisão domiciliar da gestante","C"],
+[40,71,"T7","Saque do FGTS","A"],[40,72,"T0","Prescrição do rural","C"],[40,73,"T8","Trabalho temporário","D"],[40,74,"T6","Ultratividade da convenção coletiva","B"],[40,75,"T8","Teletrabalho do estagiário","D"],
+[40,76,"R5","Custas no acordo com gratuidade","A"],[40,77,"R6","Impugnação à sentença de liquidação","D"],[40,78,"R1","Exceção de incompetência territorial","C"],[40,79,"R4","Ausência das partes na instrução","C"],[40,80,"R6","Recurso contra recurso denegado","B"],
+[41,1,"Z","Consultoria verbal e escrita","B"],[41,2,"Z","Reabilitação disciplinar","B"],[41,3,"Z","Deveres do patrono","D"],[41,4,"Z","Diploma estrangeiro","C"],[41,5,"Z","Publicidade conjunta","C"],[41,6,"Z","Autos de flagrante em sigilo","A"],[41,7,"Z","Lide temerária","B"],[41,8,"Z","Advogado empregado","A"],
+[41,11,"K1","Direito de petição e taxa","B"],[41,12,"K6","Mandado de segurança contra PEC","B"],[41,13,"K5","RE contra decisão de TJ","A"],[41,14,"K5","Cancelamento de súmula vinculante","B"],[41,15,"K7","Terras indígenas","C"],[41,16,"K1","Comunicação da prisão em flagrante","B"],
+[41,25,"X5","Ação para reconhecer imunidade","D"],[41,26,"X0","Lançamento por homologação","C"],[41,27,"X0","Repartição em Território Federal","B"],[41,28,"X6","Taxa de polícia e capital social","D"],[41,29,"X6","Benefício de ICMS e CONFAZ","C"],
+[41,30,"D5","Inexigibilidade por notória especialização","A"],[41,31,"D0","Contas do prefeito","D"],[41,32,"D7","Desapropriação e desvio de finalidade","C"],[41,33,"D2","Concurso e direito à nomeação","C"],[41,34,"D3","Compromisso da LINDB","D"],
+[41,37,"V2","Contestação de paternidade pelos herdeiros","A"],[41,38,"V6","Fiança e benefício de ordem","D"],[41,39,"V8","Superfície e preferência","D"],[41,40,"V6","Compra e venda e escritura pública","D"],[41,41,"V5","Cessão de crédito","B"],[41,42,"V3","Renúncia da herança e credor","D"],
+[41,47,"E1","Prazo para arquivar o contrato social","D"],[41,48,"E1","Poderes do preposto","A"],[41,49,"E5","Falência e cessação da atividade","B"],[41,50,"E4","Limitada unipessoal","C"],
+[41,51,"P7","Juizado e despejo para uso próprio","C"],[41,52,"P2","Julgamento antecipado parcial","A"],[41,53,"P0","Impedimento do juiz","D"],[41,54,"P7","Assistência do sublocatário","D"],[41,55,"P7","Tutela de urgência para cirurgia","B"],[41,56,"P3","Ampliação do colegiado na apelação","B"],
+[41,57,"N4","Furto qualificado e insignificância","A"],[41,58,"N5","Regime semiaberto e substituição","D"],[41,59,"N3","Prescrição no estupro de vulnerável","C"],[41,60,"N3","Perseguição e retratação na Maria da Penha","D"],[41,61,"N4","Falta grave em rebelião","C"],[41,62,"N6","Desistência e nexo causal","D"],
+[41,63,"Q4","Flagrante próprio","C"],[41,64,"N7","Lei penal mais benéfica após o trânsito","C"],[41,65,"Q7","Recurso no JECrim","A"],[41,66,"Q1","Sistema acusatório","A"],[41,67,"Q7","Soberania dos veredictos","C"],[41,68,"Q3","Princípios da ação penal privada","A"],
+[41,71,"T8","Teletrabalho","D"],[41,72,"T7","Acidente e estabilidade","C"],[41,73,"T7","Gestante aprendiz ou estagiária","B"],[41,74,"T6","Serviço militar e tempo de serviço","A"],[41,75,"T6","Denúncia criminal e contrato","C"],
+[41,76,"R6","Execução provisória","A"],[41,77,"R3","Horário das audiências","C"],[41,78,"R5","Honorários depois do trânsito","D"],[41,79,"R6","Recurso contra embargos à execução","B"],[41,80,"R0","Recurso contra HC no TRT","A"],
+[42,1,"Z","Inviolabilidade do escritório","D"],[42,2,"Z","Lide temerária","B"],[42,3,"Z","Incompatibilidade de prefeito","D"],[42,4,"Z","Sigilo e depoimento","A"],[42,5,"Z","Impedimento contra a União","D"],[42,6,"Z","Elegibilidade na OAB","B"],[42,7,"Z","Consultoria sem mandato","C"],[42,8,"Z","Carteira da OAB como identidade","A"],
+[42,11,"K2","Veto e emenda constitucional","B"],[42,12,"K5","Limites do CNJ","A"],[42,13,"K2","Federalismo e cláusula pétrea","D"],[42,14,"K2","Intervenção por dívida fundada","A"],[42,15,"K3","Subsídio de deputado estadual","D"],[42,16,"K1","Inscrição na ordem dos músicos","D"],
+[42,25,"X5","Defesa na execução fiscal","D"],[42,26,"X0","Isenção de IPVA e taxa","C"],[42,27,"X0","Decadência após vício formal","A"],[42,28,"X7","Arrematante de mercadoria abandonada","A"],[42,29,"X0","Revogação de isenção e anterioridade","C"],
+[42,30,"D7","Limitação administrativa","B"],[42,31,"D3","Convalidação","C"],[42,32,"D2","Prescrição no PAD","A"],[42,33,"D4","Concessão administrativa","A"],[42,34,"D5","Encargos na terceirização","D"],
+[42,37,"V7","Cobrança vexatória e abuso de direito","D"],[42,38,"V6","Locação e denúncia vazia","B"],[42,39,"V2","Multiparentalidade","C"],[42,40,"V5","Obrigações indivisíveis","B"],[42,41,"V6","Doação com reserva de usufruto","D"],[42,42,"V8","Janelas e direito de vizinhança","C"],
+[42,47,"E2","Profissão intelectual e empresa","C"],[42,48,"E2","Dissolução da sociedade simples","A"],[42,49,"E7","Direitos do titular da marca","A"],[42,50,"E5","Lucros na recuperação judicial","D"],
+[42,51,"P2","Reconvenção","B"],[42,52,"P2","Impedimento de testemunhas","C"],[42,53,"P5","Cumprimento provisório","D"],[42,54,"P0","Honorários de sucumbência","B"],[42,55,"P6","Adjudicação","C"],[42,56,"P7","Denunciação da lide à seguradora","B"],
+[42,57,"N7","Extraterritorialidade","C"],[42,58,"N0","Importunação sexual","A"],[42,59,"N7","Erro de proibição","C"],[42,60,"N8","Erro de tipo na receptação","C"],[42,61,"N2","Atos preparatórios e tentativa","A"],[42,62,"N7","Lei penal mais benéfica","C"],
+[42,63,"Q6","Efeitos dos recursos","B"],[42,64,"Q4","Preventiva de ofício","A"],[42,65,"Q8","Habeas corpus de ofício","B"],[42,66,"Q7","Excesso de linguagem na pronúncia","A"],[42,67,"Q8","Ingresso em domicílio e celular","D"],[42,68,"Q0","Ação civil ex delicto","C"],
+[42,71,"T3","Verbas da remuneração","C"],[42,72,"T1","Grupo econômico","C"],[42,73,"T0","Prescrição e anotações","D"],[42,74,"T4","Férias no tempo parcial","B"],[42,75,"T1","Tempo à disposição","C"],
+[42,76,"R6","Recurso adesivo","A"],[42,77,"R5","Honorários do perito","D"],[42,78,"R8","Acordo extrajudicial","A"],[42,79,"R6","Impugnação aos cálculos","D"],[42,80,"R0","Tramitação prioritária","B"]];
+const ROM={38:"XXXVIII",39:"XXXIX",40:"XL",41:"XLI",42:"XLII"};
+const ES="https://oab.estrategia.com/portal/";
+const PDF={38:"https://oab.fgv.br/arq/641/1180933_OABXXXVIII%20-%20Prova%20Tipo%201.pdf",39:ES+"wp-content/uploads/2025/09/29132644/PROVA-DA-OAB-39-COMENTADA.pdf",40:ES+"wp-content/uploads/2025/09/29132924/Prova-comenta-OAB-XL-40.pdf",42:ES+"wp-content/uploads/2025/09/29132359/Prova-comenta-OAB-42.pdf"};
+const P41={Z:"prova-comentada-etica-profissional-oab-xli-41o-exame/",K:"prova-comentada-direito-constitucional-oab-xli-41o-exame",X:"prova-comentada-direito-tributario-oab-xli-41o-exame/",D:"prova-comentada-direito-administrativo-oab-xli-41o-exame/",V:"prova-comentada-direito-civil-oab-xli-41o-exame/",E:"prova-comentada-direito-empresarial-oab-xli-41o-exame",P:"prova-comentada-direito-processual-civil-oab-xli-41o-exame/",N:"prova-comentada-direito-penal-oab-xli-41o-exame/",Q:"prova-comentada-direitos-processual-penal-oab-xli-41o-exame/",T:"prova-comentada-direito-do-trabalho-oab-xli-41o-exame/",R:"prova-comentada-direito-processual-do-trabalho-oab-xli-41o-exame/"};
+const blockOf=n=>n<=8?"Z":n<=16?"K":n<=29?"X":n<=34?"D":n<=42?"V":n<=50?"E":n<=56?"P":n<=62?"N":n<=68?"Q":n<=75?"T":"R";
+const qs=QD.map(([e,n,m,tema,g,p])=>({id:e+"-"+n,e,n,m:m==="Z"?"Z1":m,tema,g,href:e===41?ES+P41[blockOf(n)]:PDF[e]+(p?"#page="+p:""),where:e===38?"Prova oficial da FGV, tipo 1":e===41?"Prova comentada do Estratégia, página da matéria":"Prova comentada do Estratégia"}));
+const QIDX=Object.fromEntries(qs.map(q=>[q.id,q]));
+const byMod={};qs.forEach(q=>(byMod[q.m]=byMod[q.m]||[]).push(q));
+const SLOT={cf:["10:00 às 12:00","13:30 às 18:00"],hk:["11:00 às 12:30","13:30 às 18:00"],fer:["11:00 às 12:30","13:30 às 17:00"],dom:["10:00 às 12:00","13:30 às 15:30"]};
+const MORN={cf:"6:00 acordar · 6:30 a 7:50 devocional · 8:00 CrossFit · 9:00 comer e banho · 10:00 estudo",hk:"6:00 acordar · 6:30 a 8:00 devocional · 9:00 Hyrox · 10:00 banho e comer · 11:00 estudo",dom:"6:00 acordar · 6:30 devocional · sem treino · 10:00 estudo",livre:"Dia livre, sem treino e sem estudo",prova:"Devocional, café tranquilo, sem treino"};MORN.fer=MORN.hk;
+const WT={cf:"CrossFit 8:00",hk:"Hyrox 9:00",fer:"Hyrox 9:00",dom:"Sem treino",livre:"Livre",prova:"Prova"};
+const NIGHT=["19:00 às 20:00","Caderno de erros: anotar cada erro do dia com o artigo certo e reler as pegadinhas"];
+const RS=["16:00 às 17:30","Revisão da semana: refazer as questões que errou e reler as pegadinhas"];
+const DAYS=[
+["2026-12-15","hk",["V1","V2"],["V3"],"Hoje você fez os três primeiros módulos de Civil."],
+["2026-12-16","cf",["X5","X6","X7"],["K1","K2"],"Hoje a manhã tem três módulos de Tributário. O M5 é curto: se não der tempo até 12:00, termine as questões dele no começo da tarde."],
+["2026-12-17","hk",["V4","V5"],["P1","P2"]],["2026-12-18","cf",["D1","D2"],["N1","N2"]],["2026-12-19","hk",["T1","T2"],["Q1","Q2"]],["2026-12-20","dom",["E1","E2"],["V6"]],
+["2026-12-21","cf",["R1","R2"],["K3","K4"]],["2026-12-22","hk",["P3","P4"],["D3","D4"]],["2026-12-23","cf",["N3","N4"],["T3","T4"]],
+["2026-12-24","fer",["E3"],["Q3","Q4"],"Véspera de Natal: um módulo de manhã, tarde até 17:00, noite livre."],["2026-12-25","livre",[],"Natal: descanso."],
+["2026-12-26","hk",["R3","R4"],["V7","V8"]],["2026-12-27","dom",["K5","K6"],["P5"]],["2026-12-28","cf",["D5","D6"],["N5","N6"]],["2026-12-29","hk",["T5","T6"],["Q5","Q6"]],["2026-12-30","cf",["E4","E5"],["R5","R6"]],
+["2026-12-31","fer",["D7"],["P6","P7"],"Véspera de Ano Novo: um módulo de manhã, tarde até 17:00, noite livre."],["2027-01-01","livre",[],"Ano Novo: descanso."],
+["2027-01-02","hk",["N7","N8"],["T7","T8"]],["2027-01-03","dom",["Q7","Q8"],["K7"]],["2027-01-04","cf",["R7","R8"],["E6","E7"],"Último dia de matéria nova. A partir de amanhã, só simulado e revisão."],
+["2027-01-05","hk",[["11:00 às 12:00","Leitura leve do caderno de erros"],["13:00 às 18:00","Simulado 1: uma prova completa da FGV de 80 questões, por exemplo o Exame 46, no mesmo horário da sua prova"],["19:00 às 20:00","Conferir o gabarito e anotar o placar"]]],
+["2027-01-06","cf",[["10:00 às 12:00","Corrigir o Simulado 1: entender cada erro e anotar no caderno"],["13:30 às 15:30","Revisão de véspera: Constitucional, Administrativo e Civil"],["16:00 às 18:00","Revisão de véspera: Processo Civil e Penal"],NIGHT]],
+["2027-01-07","hk",[["11:00 às 12:30","Revisão de véspera: Empresarial"],["13:00 às 18:00","Simulado 2: outra prova completa da FGV, por exemplo o Exame 45"],["19:00 às 20:00","Conferir o gabarito e anotar o placar"]]],
+["2027-01-08","cf",[["10:00 às 12:00","Corrigir o Simulado 2"],["13:30 às 15:30","Revisão de véspera: Processo Penal, Trabalho e Processo do Trabalho"],["16:00 às 18:00","Revisão de véspera: Tributário e Ética"],NIGHT]],
+["2027-01-09","hk",[["11:00 às 12:30","Caderno de erros e os \"números que a FGV troca\" de todas as apostilas"],["Tarde","Livre. Separar documento e material, conferir local e horário no cartão de confirmação"],["Noite","Dormir cedo"]],"Dia leve, nada de matéria nova."],
+["2027-01-10","prova",[["Manhã","Devocional e café, sem treino"],["Antes","Chegar cedo ao local com o que o edital pede"],["Na prova","Seguir a técnica de prova desta página"]],"Exame 48, primeira fase."]];
+const score=list=>{const st=oabSt();let a=0,r=0;list.forEach(q=>{const v=st["a:"+q.id];if(v){a++;if(v===q.g)r++}});return {a,r,t:list.length}};
+const chips=c=>{const l=byMod[c]||[];if(!l.length)return `<span class="qnone">Nenhuma questão dos Exames 38 a 42 caiu sobre este módulo.</span>`;const s=score(l);
+  return `<span class="qrowx"><button type="button" class="qb" data-om="${c}">Fazer as questões da OAB (${l.length})</button>${s.a?`<span class="qsc">acertou ${s.r} de ${s.a}</span>`:""}</span>`};
+const modDate={};
+const odays=DAYS.map(r=>{const [d,w]=r;const items=[];let note;
+  if(Array.isArray(r[3])){note=r[4];[r[2],r[3]].forEach((list,si)=>{if(!list.length)return;items.push({sess:1,h:(si?"Tarde · ":"Manhã · ")+SLOT[w][si],t:"<b>"+esc(SN[M[list[0]][0]])+"</b> · "+["","um módulo","dois módulos","três módulos"][list.length]});list.forEach(c=>{items.push({mod:c});modDate[c]=d})});
+    if(w==="dom")items.push({h:RS[0],t:esc(RS[1])});else if(w!=="fer")items.push({h:NIGHT[0],t:esc(NIGHT[1])})}
+  else{note=r[3];r[2].forEach(([h,x])=>items.push({h,t:esc(x)}))}
+  return {d,w,items,note}});
+const kOf=(d,i,x)=>x.mod?"m:"+x.mod:d+":"+i;
+const chk=w=>w!=="prova";
+function dayHTML(o,big){const st=oabSt(),dt=P(o.d),p=big?"t":"c";
+  const head=big?`<h2>${big} · ${WD[dt.getDay()]} ${dt.getDate()} de ${MES[dt.getMonth()]}</h2>`:"";
+  const it=o.items.map((x,i)=>{if(x.sess)return `<li class="sess"><span class="h">${esc(x.h)}</span><span class="t">${x.t}</span></li>`;
+    const id=kOf(o.d,i,x),done=!!st[id],hid=`c-${p}-${o.d}-${i}`;
+    if(x.mod){const m=M[x.mod];return `<li class="mod ${done?"done":""}"><input type="checkbox" data-ok="${id}" id="${hid}" ${done?"checked":""}><span class="t"><label for="${hid}">${esc(m[1])}</label>${m[2]?`<span class="q">${m[2]} questões da apostila</span>`:""}${chips(x.mod)}</span></li>`}
+    if(!chk(o.w))return `<li class="nochk"><span class="h">${esc(x.h)}</span><span class="t">${x.t}</span></li>`;
+    return `<li class="${done?"done":""}"><input type="checkbox" data-ok="${id}" id="${hid}" ${done?"checked":""} aria-label="Marcar como feito"><label class="h" for="${hid}">${esc(x.h)}</label><span class="t">${x.t}</span></li>`}).join("");
+  const body=`<span class="tag ${o.w==="livre"?"free":""}">${WT[o.w]}</span><p class="morning">${esc(MORN[o.w])}</p>${o.note?`<p class="note">${esc(o.note)}</p>`:""}${it?`<ul class="items">${it}</ul>`:""}`;
+  if(big)return head+body;
+  return `<div class="day ${o.d===today()?"is-today":""}" id="d-${o.d}"><div class="dd"><b>${fmtD(o.d)}</b><span>${WD[dt.getDay()]}</span></div><div>${body}</div></div>`}
+function oabCounts(){const st=oabSt();let tot=0,dn=0;odays.forEach(x=>{if(!chk(x.w))return;x.items.forEach((it,i)=>{if(it.sess)return;tot++;if(st[kOf(x.d,i,it)])dn++})});return {tot,dn}}
+R.oab=()=>{drawVM();const T=today(),st=oabSt();let o=odays.find(x=>x.d===T),lab="Hoje";if(!o){const nx=odays.find(x=>x.d>T);if(nx){o=nx;lab="Próximo dia"}}
+  $("#todayBox").innerHTML=o?dayHTML(o,lab):"<h2>A primeira fase já passou</h2><p>Agora o foco é a segunda fase, em 28 de fevereiro (data provável). Veja em Metas.</p>";
+  const weeks=[];odays.forEach(x=>{const key=monday(x.d);let w=weeks[weeks.length-1];if(!w||w.key!==key){w={key,list:[]};weeks.push(w)}w.list.push(x)});
+  $("#cal").innerHTML=weeks.map((w,i)=>`<div class="week panel"><h3>Semana ${i+1} · ${fmtD(w.list[0].d)} a ${fmtD(w.list[w.list.length-1].d)}</h3>${w.list.map(x=>dayHTML(x)).join("")}</div>`).join("");
+  $("#subj").innerHTML=SUBJ.map(([s,name])=>{const rows=Object.entries(M).filter(([c,m])=>m[0]===s);
+    return `<div class="panel"><h3>${esc(name)}</h3><div><button type="button" class="qb ghost" data-os="${s}">Todas as questões de ${esc(name)} (${qs.filter(q=>M[q.m][0]===s).length})</button></div><ul>${rows.map(([c,m])=>{const d=modDate[c],done=st["m:"+c];
+      const when=d?`<a class="when" href="#d-${d}">${done?"feito · ":""}${fmtD(d)} ${WD[P(d).getDay()]}</a>`:c==="Z1"?`<a class="when" href="#d-2027-01-08">08/01 sex</a>`:`<span class="when">revisão</span>`;
+      return `<li class="${done?"done":""}"><span>${esc(m[1])}</span>${when}${chips(c)}</li>`}).join("")}</ul></div>`}).join("");
+  const {tot,dn}=oabCounts();$("#fDone").textContent=dn+"/"+tot;$("#fBar").style.width=(tot?dn/tot*100:0)+"%";$("#fDays").textContent=Math.max(0,diffD(T,"2027-01-10"));
+};
+document.addEventListener("change",e=>{const id=e.target?.dataset?.ok;if(!id)return;const st={...oabSt()};if(e.target.checked)st[id]=1;else delete st[id];put("oab",st);R.oab();navBadge()});
+const ov=$("#ov"),ovL=$("#ovL");let qcur=null,onlyWrong=false,back=null;
+function drawQ(){const st=oabSt(),list=qcur.list.filter(q=>!onlyWrong||(st["a:"+q.id]&&st["a:"+q.id]!==q.g)),s=score(qcur.list);
+  $("#ovSc").textContent=`${qcur.list.length} questões · respondeu ${s.a} · acertou ${s.r}`+(s.a?` (${Math.round(s.r/s.a*100)}%)`:"");
+  $("#ovWrong").textContent=onlyWrong?"Mostrar todas":"Só as que errei";
+  ovL.innerHTML=list.length?list.map(q=>{const v=st["a:"+q.id],ok=v&&v===q.g;
+    return `<div class="qc ${v?(ok?"ok":"bad"):""}"><span class="ex">Exame ${ROM[q.e]} · ${esc(SN[M[q.m][0]])} · ${esc(M[q.m][1])}</span><h3>Questão ${q.n}: ${esc(q.tema)}</h3><a class="open" href="${q.href}" target="_blank" rel="noopener">Abrir a questão ${q.n} do Exame ${q.e}</a><span class="ex"> · ${esc(q.where)}</span>
+<div class="ans" role="group" aria-label="Sua resposta">${"ABCD".split("").map(L=>`<button type="button" data-qa="${q.id}" data-l="${L}" class="${v===L?"pick":""} ${v&&L===q.g?"right":""}" aria-pressed="${v===L}">${L}</button>`).join("")}</div>
+${v?`<div class="res"><b>${ok?"Acertou.":"Errou."}</b> Gabarito: ${q.g}.${ok?"":" Anote no caderno de erros."}</div>`:""}</div>`}).join(""):`<p class="note">${onlyWrong?"Nenhum erro aqui.":"Nenhuma questão."}</p>`}
+function openQ(title,list){qcur={title,list};onlyWrong=false;back=document.activeElement;$("#ovT").textContent=title;ov.hidden=false;document.body.style.overflow="hidden";ov.scrollTop=0;drawQ();$("#ovClose").focus()}
+function closeQ(){ov.hidden=true;document.body.style.overflow="";R[cur]();if(back&&document.contains(back))back.focus()}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.om){openQ(SN[M[d.om][0]]+": "+M[d.om][1],byMod[d.om]||[])}
+  else if(d.os){openQ("Todas de "+SN[d.os],qs.filter(q=>M[q.m][0]===d.os))}
+  else if(d.qa){const st={...oabSt()},k="a:"+d.qa;if(st[k])return;st[k]=d.l;st["t:"+d.qa]=today();put("oab",st);drawQ()}
+  else if(b.id==="ovClose")closeQ();
+  else if(b.id==="ovWrong"){onlyWrong=!onlyWrong;drawQ()}
+  else if(b.id==="ovReset"){const st={...oabSt()};qcur.list.forEach(q=>{delete st["a:"+q.id];delete st["t:"+q.id]});put("oab",st);drawQ()}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!ov.hidden)closeQ()});
+function navBadge(){const e=$("#navOab");if(!e)return;const {tot,dn}=oabCounts();e.textContent=Math.round(dn/tot*100)+"%"}
+
+/* ========== início ========== */
+
+/* ========== VADE MECUM ========== */
+const PL="https://www.planalto.gov.br/ccivil_03/";
+const VM=[
+["Constitucional",[["CF","Constituição Federal de 1988 (com ADCT)","constituicao/constituicao.htm"],["L9868","Lei 9.868/1999: ADI e ADC","leis/l9868.htm"],["L9882","Lei 9.882/1999: ADPF","leis/l9882.htm"],["L12016","Lei 12.016/2009: Mandado de segurança","_ato2007-2010/2009/lei/l12016.htm"],["L13300","Lei 13.300/2016: Mandado de injunção","_ato2015-2018/2016/lei/l13300.htm"],["L9507","Lei 9.507/1997: Habeas data","leis/l9507.htm"],["L4717","Lei 4.717/1965: Ação popular","leis/l4717.htm"],["L11417","Lei 11.417/2006: Súmula vinculante","_ato2004-2006/2006/lei/l11417.htm"],["L12527","Lei 12.527/2011: Acesso à informação","_ato2011-2014/2011/lei/l12527.htm"],["SV","Súmulas vinculantes do STF","https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=26"]]],
+["Ética e Estatuto da OAB",[["EAOAB","Lei 8.906/1994: Estatuto da Advocacia e da OAB","leis/l8906.htm"],["CED","Código de Ética e Disciplina da OAB (Resolução 02/2015)","https://www.oab.org.br/publicacoes/AbrirPDF?LivroId=0000004085"],["RG","Regulamento Geral do Estatuto da Advocacia","https://www.oab.org.br/publicacoes/abrirpdf?livroid=0000004095"]]],
+["Civil",[["CC","Código Civil (Lei 10.406/2002)","leis/2002/l10406compilada.htm"],["LINDB","LINDB (Decreto-Lei 4.657/1942)","decreto-lei/del4657compilado.htm"],["L8245","Lei 8.245/1991: Locações","leis/l8245.htm"],["L8009","Lei 8.009/1990: Bem de família","leis/l8009.htm"],["L5478","Lei 5.478/1968: Ação de alimentos","leis/l5478.htm"],["L13146","Lei 13.146/2015: Estatuto da Pessoa com Deficiência","_ato2015-2018/2015/lei/l13146.htm"],["L10741","Lei 10.741/2003: Estatuto da Pessoa Idosa","leis/2003/l10.741.htm"],["L13709","Lei 13.709/2018: LGPD","_ato2015-2018/2018/lei/l13709.htm"],["L12965","Lei 12.965/2014: Marco Civil da Internet","_ato2011-2014/2014/lei/l12965.htm"]]],
+["Processo Civil",[["CPC","Código de Processo Civil (Lei 13.105/2015)","_ato2015-2018/2015/lei/l13105.htm"],["L9099","Lei 9.099/1995: Juizados Especiais","leis/l9099.htm"],["L12153","Lei 12.153/2009: Juizados da Fazenda Pública","_ato2007-2010/2009/lei/l12153.htm"],["L10259","Lei 10.259/2001: Juizados Federais","leis/leis_2001/l10259.htm"],["L7347","Lei 7.347/1985: Ação civil pública","leis/l7347orig.htm"],["L9307","Lei 9.307/1996: Arbitragem","leis/l9307.htm"],["L13140","Lei 13.140/2015: Mediação","_ato2015-2018/2015/lei/l13140.htm"],["L6830","Lei 6.830/1980: Execução fiscal","leis/l6830.htm"]]],
+["Penal",[["CP","Código Penal (Decreto-Lei 2.848/1940)","decreto-lei/del2848compilado.htm"],["L11343","Lei 11.343/2006: Drogas","_ato2004-2006/2006/lei/l11343.htm"],["L11340","Lei 11.340/2006: Maria da Penha","_ato2004-2006/2006/lei/l11340.htm"],["L8072","Lei 8.072/1990: Crimes hediondos","leis/l8072.htm"],["L13869","Lei 13.869/2019: Abuso de autoridade","_ato2019-2022/2019/lei/l13869.htm"],["L12850","Lei 12.850/2013: Organizações criminosas","_ato2011-2014/2013/lei/l12850.htm"],["L10826","Lei 10.826/2003: Estatuto do Desarmamento","leis/2003/l10.826.htm"],["L9455","Lei 9.455/1997: Tortura","leis/l9455.htm"],["L9613","Lei 9.613/1998: Lavagem de dinheiro","leis/l9613.htm"],["L8137","Lei 8.137/1990: Crimes contra a ordem tributária","leis/l8137.htm"],["L9503","Código de Trânsito (Lei 9.503/1997)","leis/l9503compilado.htm"],["L13964","Lei 13.964/2019: Pacote Anticrime","_ato2019-2022/2019/lei/l13964.htm"]]],
+["Processo Penal",[["CPP","Código de Processo Penal (Decreto-Lei 3.689/1941)","decreto-lei/del3689compilado.htm"],["LEP","Lei 7.210/1984: Execução Penal","leis/l7210compilado.htm"],["L7960","Lei 7.960/1989: Prisão temporária","leis/l7960.htm"],["L9296","Lei 9.296/1996: Interceptação telefônica","leis/l9296.htm"],["L9099p","Lei 9.099/1995: JECrim (arts. 60 a 92)","leis/l9099.htm"]]],
+["Trabalho e Processo do Trabalho",[["CLT","CLT (Decreto-Lei 5.452/1943)","decreto-lei/del5452compilado.htm"],["LC150","LC 150/2015: Empregado doméstico","leis/lcp/lcp150.htm"],["L6019","Lei 6.019/1974: Temporário e terceirização","leis/l6019.htm"],["L8036","Lei 8.036/1990: FGTS","leis/l8036consol.htm"],["L5584","Lei 5.584/1970: Processo do trabalho","leis/l5584.htm"],["L11788","Lei 11.788/2008: Estágio","_ato2007-2010/2008/lei/l11788.htm"],["L605","Lei 605/1949: Repouso semanal remunerado","leis/l0605.htm"]]],
+["Administrativo",[["L8112","Lei 8.112/1990: Servidores públicos federais","leis/l8112cons.htm"],["L14133","Lei 14.133/2021: Licitações e contratos","_ato2019-2022/2021/lei/l14133.htm"],["L8429","Lei 8.429/1992: Improbidade","leis/l8429.htm"],["L9784","Lei 9.784/1999: Processo administrativo federal","leis/l9784.htm"],["L8987","Lei 8.987/1995: Concessões","leis/l8987cons.htm"],["L11079","Lei 11.079/2004: PPP","_ato2004-2006/2004/lei/l11079.htm"],["L12846","Lei 12.846/2013: Anticorrupção","_ato2011-2014/2013/lei/l12846.htm"],["DL3365","Decreto-Lei 3.365/1941: Desapropriação","decreto-lei/del3365.htm"],["L13019","Lei 13.019/2014: Parcerias com OSC","_ato2011-2014/2014/lei/l13019.htm"],["L9637","Lei 9.637/1998: Organizações sociais","leis/l9637.htm"],["L10257","Lei 10.257/2001: Estatuto da Cidade","leis/leis_2001/l10257.htm"]]],
+["Tributário",[["CTN","Código Tributário Nacional (Lei 5.172/1966)","leis/l5172compilado.htm"],["LC87","LC 87/1996: ICMS (Lei Kandir)","leis/lcp/lcp87.htm"],["LC116","LC 116/2003: ISS","leis/lcp/lcp116.htm"],["LC214","LC 214/2025: IBS, CBS e Imposto Seletivo (Reforma)","leis/lcp/lcp214.htm"],["LC123t","LC 123/2006: Simples Nacional","leis/lcp/lcp123.htm"],["L6830t","Lei 6.830/1980: Execução fiscal","leis/l6830.htm"]]],
+["Empresarial",[["L11101","Lei 11.101/2005: Falência e recuperação","_ato2004-2006/2005/lei/l11101.htm"],["L6404","Lei 6.404/1976: Sociedades anônimas","leis/l6404consol.htm"],["L9279","Lei 9.279/1996: Propriedade industrial","leis/l9279.htm"],["LUG","Decreto 57.663/1966: Lei Uniforme (letra e nota promissória)","decreto/antigos/d57663.htm"],["L7357","Lei 7.357/1985: Cheque","leis/l7357.htm"],["L5474","Lei 5.474/1968: Duplicata","leis/l5474.htm"],["L8934","Lei 8.934/1994: Registro de empresas","leis/l8934.htm"],["LC123","LC 123/2006: Microempresa e EPP","leis/lcp/lcp123.htm"]]],
+["Consumidor",[["CDC","Código de Defesa do Consumidor (Lei 8.078/1990)","leis/l8078compilado.htm"]]],
+["ECA",[["ECA","Estatuto da Criança e do Adolescente (Lei 8.069/1990)","leis/l8069compilado.htm"]]],
+["Ambiental",[["L6938","Lei 6.938/1981: Política Nacional do Meio Ambiente","leis/l6938.htm"],["L9605","Lei 9.605/1998: Crimes ambientais","leis/l9605.htm"],["L12651","Lei 12.651/2012: Código Florestal","_ato2011-2014/2012/lei/l12651.htm"],["L9985","Lei 9.985/2000: SNUC","leis/l9985.htm"],["L12305","Lei 12.305/2010: Resíduos sólidos","_ato2007-2010/2010/lei/l12305.htm"]]],
+["Direitos Humanos e Internacional",[["CADH","Convenção Americana (Pacto de San José, Decreto 678/1992)","decreto/d0678.htm"],["PIDCP","Pacto de Direitos Civis e Políticos (Decreto 592/1992)","decreto/1990-1994/d0592.htm"],["L13445","Lei 13.445/2017: Migração","_ato2015-2018/2017/lei/l13445.htm"],["L9474","Lei 9.474/1997: Refugiados","leis/l9474.htm"]]]];
+const VMI={};VM.forEach(([g,l])=>l.forEach(x=>VMI[x[0]]={id:x[0],n:x[1],g,u:/^https?:/.test(x[2])?x[2]:PL+x[2],pl:!/^https?:/.test(x[2])}));
+const vmArt=v=>{const m=String(v).replace(/[º°o]/gi,"").match(/^\s*(\d+)\s*-?\s*([a-z])?/i);return m?"art"+m[1]+(m[2]?m[2].toLowerCase():""):""};
+function drawVM(){
+  const st=S.vm||{},q=($("#vmQ").value||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\./g,"");
+  const arts=Object.entries(S).filter(([k])=>k.startsWith("vma_")).map(([k,v])=>({k,...v}));
+  let shown=0,tot=0,lidos=0;
+  $("#vmBody").innerHTML=VM.map(([g,l])=>{const f=l.filter(x=>{tot++;if(st[x[0]])lidos++;return !q||norm(x[1]+" "+x[0]+" "+g).includes(q.replace(/\./g,""))});shown+=f.length;if(!f.length)return "";
+    return `<div class="vmg"><h3>${esc(g)}</h3><div class="vml">${f.map(x=>{const L=VMI[x[0]],n=arts.filter(a=>a.l===x[0]).length,lido=!!st[x[0]];
+      return `<div class="vmc ${lido?"lido":""}"><b>${esc(L.n)}</b><span class="n">${n?n+" artigo"+(n>1?"s":"")+" guardado"+(n>1?"s":""):L.pl?"Texto compilado no Planalto":"Texto oficial"}</span>
+      <div class="acts"><a href="${L.u}" target="_blank" rel="noopener">Texto oficial ↗</a>${L.pl?`<span class="go"><input aria-label="Número do artigo" placeholder="art." data-vgo="${x[0]}" inputmode="text"><button data-vgob="${x[0]}">Ir</button></span>`:""}<button class="lb ${lido?"on":""}" data-vlido="${x[0]}">${lido?"Lido":"Marcar lido"}</button></div></div>`}).join("")}</div></div>`}).join("")||`<p class="empty">Nada com esse nome. Tente o número da lei.</p>`;
+  $("#vmCount").textContent=`${lidos} de ${tot} lidos`;
+  const sel=$("#vmaL"),keep=sel.value;if(!sel.options.length||sel.dataset.n!=tot){sel.innerHTML=VM.map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(x=>`<option value="${x[0]}">${esc(VMI[x[0]].n)}</option>`).join("")}</optgroup>`).join("");sel.dataset.n=tot;if(keep)sel.value=keep}
+  const aq=norm(($("#vmaQ").value||"").trim());
+  const al=arts.filter(a=>!aq||norm((VMI[a.l]?.n||"")+" art "+a.a+" "+(a.txt||"")+" "+(a.nota||"")).includes(aq)).sort((a,b)=>(a.l+a.a).localeCompare(b.l+b.a,"pt",{numeric:true}));
+  $("#vmaList").innerHTML=al.map(a=>{const L=VMI[a.l]||{n:a.l,u:"#"},an=vmArt(a.a);return `<div class="vma"><div class="hd" style="margin:0"><span><b style="font-weight:500">Art. ${esc(a.a)}</b> <span class="sm mute">· ${esc(L.n)}</span></span><span><a class="sm" href="${L.u}${L.pl&&an?"#"+an:""}" target="_blank" rel="noopener">abrir</a> <button class="xb" data-del="${a.k}" aria-label="Apagar artigo">×</button></span></div>${a.txt?`<div class="tx">${clean(a.txt)}</div>`:""}${a.nota?`<p class="sm" style="margin:2px 0;color:var(--acc)">${esc(a.nota)}</p>`:""}</div>`}).join("")||`<p class="empty">${arts.length?"Nenhum artigo com essa busca.":"Nenhum artigo guardado ainda."}</p>`;
+}
+$("#vmQ").addEventListener("input",drawVM);$("#vmaQ").addEventListener("input",drawVM);
+const vmGo=id=>{const i=document.querySelector(`[data-vgo="${id}"]`),an=vmArt(i?.value||"");const L=VMI[id];const a=document.createElement("a");a.href=L.u+(an?"#"+an:"");a.target="_blank";a.rel="noopener";document.body.append(a);a.click();a.remove()};
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.vgob)vmGo(d.vgob);
+  else if(d.vlido){const st={...(S.vm||{})};if(st[d.vlido])delete st[d.vlido];else st[d.vlido]=today();put("vm",st);drawVM()}
+  else if(d.del&&d.del.startsWith("vma_"))setTimeout(drawVM,0)});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset?.vgo){e.preventDefault();vmGo(e.target.dataset.vgo)}});
+$("#vmTb").addEventListener("mousedown",e=>{if(e.target.closest("button"))e.preventDefault()});
+$("#vmTb").onclick=e=>{const b=e.target.closest("button");if(!b)return;const s=getSelection();if(!s.rangeCount||!s.anchorNode?.parentElement?.closest("#vmaT"))return;try{document.execCommand("styleWithCSS",false,true);if(b.dataset.hl)document.execCommand("hiliteColor",false,b.dataset.hl);else document.execCommand(b.dataset.cmd)}catch(err){}};
+$("#vmaAdd").onclick=()=>{const a=$("#vmaA").value.trim(),t=$("#vmaT");if(!a&&!t.textContent.trim())return;put("vma_"+uid(),{l:$("#vmaL").value,a:a||"?",txt:t.textContent.trim()?clean(t.innerHTML):"",nota:$("#vmaN").value.trim(),d:today()});$("#vmaA").value="";$("#vmaN").value="";t.innerHTML="";drawVM()};
+function renderAll(){drawMe();navBadge();(R[cur]||R.inicio)()}
+drawMe();navBadge();route();
+setInterval(tick,1000);
+setInterval(()=>{if(cur==="inicio"&&!pomo.run)R.inicio()},60000);
+connect();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
