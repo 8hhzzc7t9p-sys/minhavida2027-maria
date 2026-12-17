@@ -34,7 +34,9 @@ a{color:inherit}
 .dot{font-family:Doto,ui-monospace,monospace;font-weight:800;letter-spacing:.02em;line-height:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .app{padding-top:max(18px,env(safe-area-inset-top));padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right));padding-bottom:env(safe-area-inset-bottom)}
-@media(max-width:900px){.app{padding-top:max(10px,env(safe-area-inset-top));padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}.side{top:env(safe-area-inset-top)}}
+@media(max-width:900px){.app{padding-top:max(10px,env(safe-area-inset-top));padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:30}
+@media(max-width:900px){.app .side{top:calc(env(safe-area-inset-top) + 6px);background:var(--card)}}
 .ov{padding-top:env(safe-area-inset-top)}
 </style>
 </head>
@@ -502,6 +504,11 @@ ul.items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
     </div>
     <div class="card"><h3>Matérias</h3><p class="sm mute">Aparecem no pomodoro e nas questões. Uma por linha.</p><textarea id="subjT" style="min-height:220px"></textarea></div>
   </div>
+  <div class="card" id="syBox" hidden><h3>Sincronizar entre aparelhos</h3>
+    <p class="sm mute">Digite a senha de sincronização que você criou no Netlify. Faça isso uma vez em cada aparelho (celular, notebook) e tudo o que você registrar aparece nos dois.</p>
+    <div class="row" style="margin-top:8px"><label class="f">Senha de sincronização<input type="password" id="syKey" autocomplete="off" placeholder="sua senha"></label><button class="btn" id="syGo" style="flex:none">Conectar</button><button class="btn gh" id="syOff" style="flex:none">Desligar aqui</button></div>
+    <p class="sm" id="syMsg" style="margin:8px 0 0"></p>
+  </div>
   <div class="card"><h3>Cópia de segurança</h3>
     <p class="sm mute" id="syncInfo"></p>
     <div class="row" style="margin-top:8px"><button class="btn" id="bkCopy">Copiar backup</button><button class="btn gh" id="bkDown">Baixar arquivo</button><label class="btn gh" style="cursor:pointer">Restaurar de arquivo<input type="file" id="bkIn" accept=".json,application/json" hidden></label></div>
@@ -547,12 +554,41 @@ let db=null;const pend=new Set(),tm={};
 const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const setSync=t=>{$("#sync").textContent=t;const i=$("#syncInfo");if(i)i.textContent=t+". Faça uma cópia de vez em quando para garantir."};
 async function push(k){if(!db)return;try{const r=db.doc("app/"+k);if(S[k]===undefined)await r.delete();else await r.set(JSON.parse(JSON.stringify(S[k])));pend.delete(k)}catch(e){setSync("Não consegui salvar na nuvem agora; ficou salvo neste navegador")}}
-function put(k,v){if(v===undefined)delete S[k];else S[k]=v;lsSave();pend.add(k);if(db){clearTimeout(tm[k]);tm[k]=setTimeout(()=>push(k),600)}}
+function put(k,v){if(v===undefined)delete S[k];else S[k]=v;lsSave();pend.add(k);syMark(k);if(db){clearTimeout(tm[k]);tm[k]=setTimeout(()=>push(k),600)}}
 const day=d=>S["d_"+d]||{};
 function setDay(d,f,v){const o={...day(d)};if(v===""||v==null||(typeof v==="number"&&isNaN(v)))delete o[f];else o[f]=v;put("d_"+d,o)}
 const DEFSUBJ=["Ética","Constitucional","Administrativo","Civil","Processo Civil","Penal","Processo Penal","Trabalho","Processo do Trabalho","Empresarial","Tributário","Direitos Humanos","ECA","Consumidor","Ambiental","Filosofia do Direito","Português","Raciocínio lógico","Legislação PGE-RJ"];
 const cfg=()=>({name:"Maria",water:4,quit:"2026-12-07",cig:"",pack:"",pomo:25,brk:5,lbrk:15,ver:"NVT",goal:"",subj:DEFSUBJ,...(S.cfg||{})});
 const setCfg=(f,v)=>put("cfg",{...(S.cfg||{}),[f]:v});
+/* ===== Sincronização entre aparelhos (servidor do site) ===== */
+const SY={key:null,T:{},dirty:new Set(),tm:null,busy:false,ok:false,last:0};
+try{SY.key=localStorage.getItem(LS+"-sync");SY.T=JSON.parse(localStorage.getItem(LS+"-t")||"{}")||{}}catch(e){}
+const syAvail=()=>!(window.claude&&window.claude.use)&&/^https:$/.test(location.protocol);
+const sySave=()=>{try{localStorage.setItem(LS+"-t",JSON.stringify(SY.T))}catch(e){}};
+const syMsg=t=>{const e=document.getElementById("syMsg");if(e)e.textContent=t;if(SY.key)setSync(t)};
+function syMark(k){SY.T[k]=Date.now();sySave();if(!SY.key)return;SY.dirty.add(k);clearTimeout(SY.tm);SY.tm=setTimeout(syPush,1500)}
+async function syFetch(method,body){const r=await fetch("/api/sync",{method,headers:{"x-sync-key":SY.key,"content-type":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+  if(r.status===401){syMsg("Senha de sincronização errada. Confira em Ajustes.");throw new Error("401")}
+  if(r.status===503){syMsg("Falta criar a senha no Netlify (SYNC_PASSWORD).");throw new Error("503")}
+  if(!r.ok)throw new Error(r.status);return r.json()}
+async function syPush(){if(!SY.key||!SY.dirty.size)return;const ks=[...SY.dirty];SY.dirty.clear();const changes={};
+  ks.forEach(k=>{changes[k]=S[k]===undefined?{v:null,t:SY.T[k]||Date.now(),d:true}:{v:S[k],t:SY.T[k]||Date.now()}});
+  try{await syFetch("PUT",{changes});syMsg("Sincronizado agora")}catch(e){ks.forEach(k=>SY.dirty.add(k));if(e.message!=="401"&&e.message!=="503")syMsg("Sem internet: guardado aqui e envio depois");clearTimeout(SY.tm);SY.tm=setTimeout(syPush,20000)}}
+async function syPull(){if(!SY.key||SY.busy)return;SY.busy=true;
+  try{const {state}=await syFetch("GET");let changed=false;
+    for(const [k,it] of Object.entries(state||{})){if(!/^(cfg|oab|cur|vis|vm|d_|fin_|fast_|goal_|med_|vma_)/.test(k))continue;
+      if(it.t>(SY.T[k]||0)){if(it.d)delete S[k];else S[k]=it.v;SY.T[k]=it.t;changed=true}}
+    for(const k of Object.keys(S))if(!state[k]||(SY.T[k]||0)>state[k].t){if(!SY.T[k])SY.T[k]=1;SY.dirty.add(k)}
+    lsSave();sySave();SY.ok=true;SY.last=Date.now();syMsg("Sincronizado agora");
+    const a=document.activeElement,typing=a&&(a.matches("input,textarea,select")||a.isContentEditable);
+    if(changed&&!typing)renderAll();
+    if(SY.dirty.size)syPush();
+  }catch(e){if(e.message!=="401"&&e.message!=="503")syMsg("Sem internet agora: usando o que está guardado aqui")}
+  SY.busy=false}
+function syStart(){if(!syAvail())return;const box=document.getElementById("syBox");if(box)box.hidden=false;
+  if(!SY.key){syMsg("Sincronização desligada neste aparelho");return}
+  syPull();setInterval(()=>{if(!document.hidden)syPull()},60000);
+  addEventListener("visibilitychange",()=>{if(!document.hidden)syPull();else syPush()});addEventListener("pagehide",syPush)}
 async function connect(){
   const cl=window.claude;if(!cl||!cl.use){setSync("Salvo neste aparelho");return}
   setSync("Conectando…");
@@ -860,6 +896,8 @@ const backup=()=>JSON.stringify({app:"vida2027",v:1,at:new Date().toISOString(),
 $("#bkCopy").onclick=async()=>{try{await navigator.clipboard.writeText(backup());$("#bkMsg").textContent="Backup copiado. Cole num arquivo de notas ou mande para você mesma."}catch(e){$("#bkMsg").textContent="Não consegui copiar aqui. Use Baixar arquivo."}};
 $("#bkDown").onclick=async()=>{const dl=window.claude?.use?await window.claude.use("downloads").catch(()=>null):null;if(dl){try{await dl.save({filename:"minha-vida-2027-backup-"+today()+".json",data:backup()});$("#bkMsg").textContent="Arquivo salvo."}catch(e){$("#bkMsg").textContent="O download não foi feito. Use Copiar backup."}return}try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([backup()],{type:"application/json"}));a.download="minha-vida-2027-backup-"+today()+".json";document.body.append(a);a.click();a.remove();$("#bkMsg").textContent="Se o download não começou, use Copiar backup."}catch(e){$("#bkMsg").textContent="Download bloqueado aqui. Use Copiar backup."}};
 $("#bkIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const data=j.data||j;if(typeof data!=="object")throw 0;Object.entries(data).forEach(([k,v])=>{if(/^(cfg|oab|cur|vis|vm|d_|fin_|fast_|goal_|med_)/.test(k))put(k,v)});$("#bkMsg").textContent="Backup restaurado.";renderAll()}catch(err){$("#bkMsg").textContent="Esse arquivo não parece um backup do app."}e.target.value=""};
+document.getElementById("syGo").onclick=async()=>{const v=$("#syKey").value.trim();if(!v)return;SY.key=v;try{localStorage.setItem(LS+"-sync",v)}catch(e){};$("#syKey").value="";syMsg("Conectando…");await syPull();if(SY.ok&&!window.__syRun){window.__syRun=1;setInterval(()=>{if(!document.hidden)syPull()},60000);addEventListener("visibilitychange",()=>{if(!document.hidden)syPull();else syPush()})}};
+document.getElementById("syOff").onclick=()=>{SY.key=null;try{localStorage.removeItem(LS+"-sync")}catch(e){};syMsg("Sincronização desligada neste aparelho. Seus dados continuam aqui.")};
 function drawMe(){const n=cfg().name||"Maria";$("#meN").textContent=n;$("#avL").textContent=n.trim()[0]?.toUpperCase()||"M"}
 
 /* ========== eventos gerais ========== */
@@ -1098,7 +1136,7 @@ function renderAll(){drawMe();navBadge();(R[cur]||R.inicio)()}
 drawMe();navBadge();route();
 setInterval(tick,1000);
 setInterval(()=>{if(cur==="inicio"&&!pomo.run)R.inicio()},60000);
-connect();
+connect();syStart();if(SY.key)window.__syRun=1;
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
