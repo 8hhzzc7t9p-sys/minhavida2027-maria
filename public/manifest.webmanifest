@@ -1,12 +1,12 @@
 {
-  "name": "Minha vida 2027",
-  "short_name": "Minha vida",
+  "name": "THERIS",
+  "short_name": "THERIS",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#e9e7e3",
-  "theme_color": "#e9e7e3",
+  "background_color": "#f8ebe3",
+  "theme_color": "#f8ebe3",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
