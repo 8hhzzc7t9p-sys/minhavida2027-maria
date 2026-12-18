@@ -591,6 +591,11 @@ ul.items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .vs sup{font-family:Outfit,sans-serif;font-weight:500;font-size:11px;color:var(--mute);margin-right:4px}
 .vs.hl{color:#171614}.vs.hl sup{color:#5b5550}
 .vs.sel{outline:2px solid var(--acc);outline-offset:-2px}
+.vs .mk{border-radius:3px;padding:1px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone;color:#171614}
+.vs .ul{text-decoration:underline;text-decoration-color:#e8632b;text-decoration-thickness:2px;text-underline-offset:4px}
+#bvTbL{font-size:12.5px;color:var(--mute);padding:0 4px}
+#bvTb[data-m=t] [data-bc=n]{display:none}
+#gfL .mk{border-radius:3px;padding:0 2px;color:#171614}#gfL .ul{text-decoration:underline;text-decoration-color:#e8632b;text-decoration-thickness:2px;text-underline-offset:3px}
 .vn{font-family:Outfit,sans-serif;margin:2px 6px 6px;padding:8px 12px;border-left:3px solid var(--acc);font-size:14px;color:var(--mute);white-space:pre-wrap}
 #bvTb{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:45;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:10px;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
 #bvTb[hidden]{display:none}
@@ -603,7 +608,8 @@ ul.items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
   <div class="qlist" id="bvL"></div>
 </div>
 <div id="bvTb" hidden>
-  <div class="tb"><button class="sw" data-bc="y" aria-label="Amarelo"><i style="background:#fff08a"></i></button><button class="sw" data-bc="p" aria-label="Rosa"><i style="background:#ffc2d4"></i></button><button class="sw" data-bc="g" aria-label="Verde"><i style="background:#c9f2a8"></i></button><button class="sw" data-bc="b" aria-label="Azul"><i style="background:#bfe2ff"></i></button><button data-bc="x">Tirar grifo</button><button data-bc="n">Anotação</button><button data-bc="c">Pronto</button></div>
+  <span id="bvTbL"></span>
+  <div class="tb"><button class="sw" data-bc="y" aria-label="Amarelo"><i style="background:#fff08a"></i></button><button class="sw" data-bc="p" aria-label="Rosa"><i style="background:#ffc2d4"></i></button><button class="sw" data-bc="g" aria-label="Verde"><i style="background:#c9f2a8"></i></button><button class="sw" data-bc="b" aria-label="Azul"><i style="background:#bfe2ff"></i></button><button data-bc="u"><u>Sublinhar</u></button><button data-bc="x">Tirar</button><button data-bc="n">Anotação</button><button data-bc="c">Pronto</button></div>
   <textarea id="bvNote" placeholder="O que esse versículo diz para você" style="min-height:70px" hidden></textarea>
 </div>
 <div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ovT">
@@ -1259,7 +1265,18 @@ $("#vmaAdd").onclick=()=>{const a=$("#vmaA").value.trim(),t=$("#vmaT");if(!a&&!t
 /* ===== Bíblia dentro do app: Bíblia Livre (BLIVRE), licença CC BY ===== */
 const HLC={y:"#fff08a",p:"#ffc2d4",g:"#c9f2a8",b:"#bfe2ff"};
 const BIDX=Object.fromEntries(BK.map((b,i)=>[b[1],i]));
-const BV={b:0,c:1,sel:new Set()},BCACHE={};
+const BV={b:0,c:1,sel:new Set(),rg:null,tbHold:0,lastSel:0},BCACHE={};
+function cutR(l,s,e){const o=[];for(const m of l||[]){if(m.e<=s||m.s>=e){o.push(m);continue}if(m.s<s)o.push({...m,e:s});if(m.e>e)o.push({...m,s:e})}return o}
+function markHTML(t,g){if(!g||(!(g.h||[]).length&&!(g.u||[]).length))return esc(t);const H=g.h||[],U=g.u||[],B=new Set([0,t.length]);[...H,...U].forEach(m=>{B.add(Math.max(0,Math.min(t.length,m.s)));B.add(Math.max(0,Math.min(t.length,m.e)))});
+  const P=[...B].sort((a,b)=>a-b);let o="";for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(a===b)continue;const seg=esc(t.slice(a,b));let c=null;H.forEach(m=>{if(m.s<=a&&m.e>=b)c=m.c});const u=U.some(m=>m.s<=a&&m.e>=b);
+  o+=c||u?`<span class="${c?"mk":""} ${u?"ul":""}" ${c?`style="background:${HLC[c]}"`:""}>${seg}</span>`:seg}return o}
+function selRanges(){const s=getSelection();if(!s.rangeCount||s.isCollapsed)return null;const r=s.getRangeAt(0),L=$("#bvL");if(!L.contains(r.commonAncestorContainer))return null;
+  const off=(pp,node,o)=>{if(!pp.contains(node))return null;const x=document.createRange();x.setStart(pp,0);x.setEnd(node,o);const sl=pp.querySelector("sup").textContent.length;return Math.max(0,x.toString().length-sl)};
+  const out=[];L.querySelectorAll(".vs").forEach(pp=>{if(!r.intersectsNode(pp))return;const len=pp.textContent.length-pp.querySelector("sup").textContent.length;let a=off(pp,r.startContainer,r.startOffset),b=off(pp,r.endContainer,r.endOffset);if(a==null)a=0;if(b==null)b=len;a=Math.min(a,len);b=Math.min(b,len);
+    const t=pp.textContent.slice(pp.querySelector("sup").textContent.length);while(a<b&&/\s/.test(t[a]))a++;while(b>a&&/\s/.test(t[b-1]))b--;if(b>a)out.push({v:+pp.dataset.v,s:a,e:b})});return out.length?out:null}
+document.addEventListener("selectionchange",()=>{if($("#bv").hidden)return;const rg=selRanges();
+  if(rg){BV.rg=rg;BV.lastSel=Date.now();bvTbShow();return}
+  if(BV.rg){BV.lastSel=Date.now();setTimeout(()=>{if(Date.now()-BV.tbHold<1500)return;if(!selRanges()&&BV.rg){BV.rg=null;bvTbShow()}},700)}});
 async function livro(i){if(BCACHE[i])return BCACHE[i];const r=await fetch("biblia/"+(i+1)+".json");if(!r.ok)throw new Error("livro");return BCACHE[i]=await r.json()}
 async function abrirBiblia(code,c,v){const i=BIDX[code];if(i==null)return;BV.b=i;BV.c=Math.max(1,Math.min(+c||1,BK[i][2]));BV.sel.clear();
   $("#bv").hidden=false;document.body.style.overflow="hidden";await bvDraw();
@@ -1272,25 +1289,33 @@ async function bvDraw(){const b=BK[BV.b];$("#bvT").textContent=b[0]+" "+BV.c;
   let d;try{d=await livro(BV.b)}catch(e){$("#bvL").innerHTML=`<p class="note">Não consegui abrir agora. <a href="${bURL(b[1],BV.c)}" target="_blank" rel="noopener">Abrir na ${cfg().ver}</a></p>`;return}
   const G=S.grifos||{},N=S.bnotas||{},vs=d.c[BV.c-1]||[];
   $("#bvL").innerHTML=vs.map((t,k)=>{const key=b[1]+"."+BV.c+"."+(k+1),g=G[key],n=N[key];
-    return `<p class="vs ${g?"hl":""} ${BV.sel.has(k+1)?"sel":""}" data-v="${k+1}" style="${g?"background:"+HLC[g.c]:""}"><sup>${k+1}</sup>${esc(t)}</p>${n?`<div class="vn">${esc(n)}</div>`:""}`}).join("")
+    return `<p class="vs ${g&&g.c?"hl":""} ${BV.sel.has(k+1)?"sel":""}" data-v="${k+1}" style="${g&&g.c?"background:"+HLC[g.c]:""}"><sup>${k+1}</sup>${markHTML(t,g)}</p>${n?`<div class="vn">${esc(n)}</div>`:""}`}).join("")
    +`<p class="bvft">Bíblia Livre (BLIVRE), tradução de João Ferreira de Almeida (1819) revisada, © Diego Santos, Mario Sérgio e Marco Teles, licença Creative Commons CC BY.</p>`;
   $("#bvPrev").disabled=BV.b===0&&BV.c===1;$("#bvNext").disabled=BV.b===BK.length-1&&BV.c===b[2]}
-function bvTbShow(){const tb=$("#bvTb");tb.hidden=!BV.sel.size;if(!BV.sel.size){$("#bvNote").hidden=true;return}
+function bvTbShow(){const tb=$("#bvTb");tb.hidden=!BV.sel.size&&!BV.rg;tb.dataset.m=BV.rg?"t":"v";
+  $("#bvTbL").textContent=BV.rg?"Trecho selecionado: escolha uma cor ou sublinhe":BV.sel.size?(BV.sel.size>1?BV.sel.size+" versículos inteiros":"Versículo inteiro")+" · para marcar só uma parte, segure e arraste sobre as palavras":"";
+  if(BV.rg){$("#bvNote").hidden=true;return}
+  if(!BV.sel.size){$("#bvNote").hidden=true;return}
   const b=BK[BV.b],k=b[1]+"."+BV.c+"."+[...BV.sel][0];$("#bvNote").value=(S.bnotas||{})[k]||""}
 function bvGo(dc){let b=BV.b,c=BV.c+dc;if(c<1){if(b===0)return;b--;c=BK[b][2]}else if(c>BK[b][2]){if(b===BK.length-1)return;b++;c=1}BV.b=b;BV.c=c;BV.sel.clear();bvTbShow();bvDraw().then(()=>{$("#bv").scrollTop=0})}
 function bvClose(){$("#bv").hidden=true;$("#bvTb").hidden=true;BV.sel.clear();document.body.style.overflow="";if(cur==="biblia")R.biblia()}
-$("#bvL").addEventListener("click",e=>{const p=e.target.closest(".vs");if(!p)return;const v=+p.dataset.v;if(BV.sel.has(v)){BV.sel.delete(v);p.classList.remove("sel")}else{BV.sel.add(v);p.classList.add("sel")}bvTbShow()});
+$("#bvL").addEventListener("click",e=>{const p=e.target.closest(".vs");if(!p)return;if(BV.rg||Date.now()-BV.lastSel<600||!getSelection().isCollapsed)return;const v=+p.dataset.v;if(BV.sel.has(v)){BV.sel.delete(v);p.classList.remove("sel")}else{BV.sel.add(v);p.classList.add("sel")}bvTbShow()});
 $("#bvB").onchange=e=>{BV.b=+e.target.value;BV.c=1;BV.sel.clear();bvTbShow();bvDraw()};
 $("#bvC").onchange=e=>{BV.c=+e.target.value;BV.sel.clear();bvTbShow();bvDraw()};
 /* cabeçalho some ao descer e volta ao subir */
 {let y0=0;$("#bv").addEventListener("scroll",()=>{const y=$("#bv").scrollTop,hd=$("#bv .bvh");if(y<60||y<y0-6)hd.classList.remove("esc");else if(y>y0+6)hd.classList.add("esc");y0=y},{passive:true})}
 $("#bvPrev").onclick=()=>bvGo(-1);$("#bvNext").onclick=()=>bvGo(1);$("#bvClose").onclick=bvClose;
 $("#bvTb").addEventListener("mousedown",e=>{if(e.target.closest("button"))e.preventDefault()});
+$("#bvTb").addEventListener("touchstart",()=>{BV.tbHold=Date.now()},{passive:true});
 $("#bvTb").addEventListener("click",async e=>{const btn=e.target.closest("[data-bc]");if(!btn)return;const a=btn.dataset.bc,b=BK[BV.b];
-  if(a==="c"){BV.sel.clear();bvTbShow();bvDraw();return}
+  if(a==="c"){BV.sel.clear();BV.rg=null;getSelection().removeAllRanges();bvTbShow();bvDraw();return}
   if(a==="n"){$("#bvNote").hidden=!$("#bvNote").hidden;if(!$("#bvNote").hidden)$("#bvNote").focus();return}
-  const d=await livro(BV.b),G={...(S.grifos||{})};
-  for(const v of BV.sel){const k=b[1]+"."+BV.c+"."+v;if(a==="x")delete G[k];else G[k]={c:a,t:(d.c[BV.c-1]||[])[v-1]||""}}
+  const d=await livro(BV.b),G={...(S.grifos||{})},vt=v=>(d.c[BV.c-1]||[])[v-1]||"";
+  if(BV.rg){for(const r of BV.rg){const k=b[1]+"."+BV.c+"."+r.v,g={t:vt(r.v),...(G[k]||{})};g.h=[...(g.h||[])];g.u=[...(g.u||[])];
+      if(a==="x"){g.h=cutR(g.h,r.s,r.e);g.u=cutR(g.u,r.s,r.e)}else if(a==="u"){g.u=[...cutR(g.u,r.s,r.e),{s:r.s,e:r.e}]}else{g.h=[...cutR(g.h,r.s,r.e),{s:r.s,e:r.e,c:a}]}
+      if(!g.c&&!g.h.length&&!g.u.length)delete G[k];else G[k]=g}
+    BV.rg=null;getSelection().removeAllRanges()}
+  else for(const v of BV.sel){const k=b[1]+"."+BV.c+"."+v;if(a==="x")delete G[k];else if(a==="u")G[k]={t:vt(v),...(G[k]||{}),u:[{s:0,e:vt(v).length}]};else G[k]={...(G[k]||{}),t:vt(v),c:a}}
   put("grifos",G);BV.sel.clear();bvTbShow();bvDraw()});
 $("#bvNote").addEventListener("input",e=>{const b=BK[BV.b],N={...(S.bnotas||{})},txt=e.target.value;
   for(const v of BV.sel){const k=b[1]+"."+BV.c+"."+v;if(txt.trim())N[k]=txt;else delete N[k]}clearTimeout(BV.nt);BV.nt=setTimeout(()=>put("bnotas",N),500)});
@@ -1298,7 +1323,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-rd]");if(!
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#bv").hidden)bvClose()});
 function drawGrifos(){const G=S.grifos||{},N=S.bnotas||{},ks=Object.keys(G).sort((x,y)=>{const a=x.split("."),b=y.split(".");return (BIDX[a[0]]-BIDX[b[0]])||(a[1]-b[1])||(a[2]-b[2])});
   $("#gfN").textContent=ks.length?ks.length+" versículo"+(ks.length>1?"s":""):"";
-  $("#gfL").innerHTML=ks.length?`<ul class="list">${ks.slice(0,200).map(k=>{const [c,ch,v]=k.split("."),g=G[k];return `<li style="align-items:flex-start"><a href="#" data-rd="${k}" style="text-decoration:none;flex:1"><b style="font-weight:500">${esc(BK[BIDX[c]][0])} ${ch}:${v}</b><br><span style="background:${HLC[g.c]};color:#171614;border-radius:3px;padding:0 3px">${esc(g.t)}</span>${N[k]?`<br><span class="sm mute">${esc(N[k])}</span>`:""}</a></li>`}).join("")}</ul>`:`<p class="empty">Abra um capítulo, toque nos versículos e escolha uma cor. Seus grifos aparecem aqui.</p>`}
+  $("#gfL").innerHTML=ks.length?`<ul class="list">${ks.slice(0,200).map(k=>{const [c,ch,v]=k.split("."),g=G[k];return `<li style="align-items:flex-start"><a href="#" data-rd="${k}" style="text-decoration:none;flex:1"><b style="font-weight:500">${esc(BK[BIDX[c]][0])} ${ch}:${v}</b><br>${g.c?`<span style="background:${HLC[g.c]};color:#171614;border-radius:3px;padding:0 3px">${markHTML(g.t,g)}</span>`:`<span>${markHTML(g.t,g)}</span>`}${N[k]?`<br><span class="sm mute">${esc(N[k])}</span>`:""}</a></li>`}).join("")}</ul>`:`<p class="empty">Abra um capítulo e toque num versículo para grifar ele inteiro, ou segure e arraste sobre as palavras para grifar ou sublinhar só um trecho. Seus grifos aparecem aqui.</p>`}
 /* ===== Minha rotina ===== */
 const RDEF={
  cf:[["06:00","","Acordar e se arrumar"],["06:30","07:50","Devocional"],["08:00","09:00","CrossFit"],["09:00","10:00","Café e banho"],["10:00","12:00","Estudo · manhã"],["12:00","13:30","Almoço"],["13:30","15:30","Estudo · tarde"],["15:30","16:00","Pausa"],["16:00","18:00","Estudo · tarde"],["18:00","19:00","Pausa e jantar"],["19:00","20:00","Caderno de erros"],["22:00","","Dormir"]],
