@@ -171,6 +171,36 @@ background:radial-gradient(circle at 85% 15%,#fff6d6 0,transparent 38%),radial-g
       <div><b class="dot" id="hQ">0</b><span>questões hoje</span></div>
     </div>
   </div>
+  <style>
+  .rtw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:4px 0 14px}
+  .rtw button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:8px 0 7px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;color:var(--ink)}
+  .rtw button small{font-size:11px;color:var(--mute)}.rtw button b{font-size:19px;font-weight:500;line-height:1.2}
+  .rtw button i{font-style:normal;font-size:10.5px;color:var(--mute)}
+  .rtw button.on{background:var(--pill);color:var(--pillink);border-color:transparent}.rtw button.on small,.rtw button.on i{color:inherit;opacity:.75}
+  .rtw button.hj:not(.on) b{color:var(--acc)}
+  .rtl{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px 12px}
+  .rth{padding-top:12px;font-size:15px;font-weight:500;line-height:1.15}.rth span{display:block;font-size:12px;color:var(--mute);font-weight:400}
+  .rtc{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;cursor:pointer}
+  .rtc .ri{width:38px;height:38px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
+  .rtc .ri svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7}
+  .rtc .rb{flex:1;min-width:0}.rtc .rb b{display:block;font-weight:500;line-height:1.3}.rtc .rb span{font-size:13px;color:var(--mute)}
+  .rtc .rk{flex:none;border:0;border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;background:var(--soft);color:var(--ink);align-self:center;min-height:30px}
+  .rtc.feito .rk{background:var(--pill);color:var(--pillink)}.rtc.feito .rb b{text-decoration:line-through;opacity:.6}
+  .rtc.agora{background:linear-gradient(120deg,#f4a07a,#f5c66b);border-color:transparent;color:#171614}.rtc.agora .rb span{color:#4a3a2c}.rtc.agora .ri{background:rgba(255,255,255,.45)}.rtc.agora .rk{background:rgba(255,255,255,.6);color:#171614}
+  .rtadd{border:1.5px dashed var(--line);border-radius:20px;padding:12px 14px;color:var(--mute);background:none;text-align:left;cursor:pointer;font-size:14.5px;min-height:48px}
+  #rtForm{background:var(--soft);border-radius:20px;padding:14px;margin-bottom:14px}
+  #rtForm .row{margin-top:8px}
+  </style>
+  <div class="card"><div class="hd"><div><h3>Minha rotina</h3><span class="sm mute" id="rtSub"></span></div><button class="btn sm" id="rtAddB">+ Adicionar</button></div>
+    <div class="rtw" id="rtW"></div>
+    <div id="rtForm" hidden>
+      <b id="rtFT" style="font-weight:500">Novo item</b>
+      <div class="row"><label class="f" style="flex:0 1 110px">Começa<input type="time" id="rtH"></label><label class="f" style="flex:0 1 110px">Termina<input type="time" id="rtF"></label><label class="f">O quê<input id="rtT" placeholder="Ex.: Academia, Culto, Aula de inglês"></label></div>
+      <div class="row"><label class="f">Detalhe<input id="rtS" placeholder="Opcional"></label><label class="f">Repetir<select id="rtR"><option value="o">Só neste dia</option><option value="w">Toda semana neste dia</option><option value="d">Todos os dias</option></select></label></div>
+      <div class="row"><button class="btn" id="rtSave" style="flex:none">Salvar</button><button class="btn gh" id="rtCancel" style="flex:none">Cancelar</button><button class="btn gh" id="rtDel1" style="flex:none">Tirar só deste dia</button><button class="btn gh" id="rtDelAll" style="flex:none">Apagar sempre</button></div>
+    </div>
+    <div class="rtl" id="rtL"></div>
+  </div>
   <div class="grid">
     <div class="card"><div class="hd"><h3>Hoje na Bíblia</h3><span class="badge" id="iVer">NVT</span></div><div id="iBib"></div></div>
     <div class="card"><div class="hd"><h3>Água</h3><span class="mute sm" id="iWaterL"></span></div><div class="water" id="iWater"></div><div class="row"><button class="btn sm" data-act="water" data-v="1200">+ 1 garrafa</button><button class="btn gh sm" data-act="water" data-v="-1200">− 1 garrafa</button></div></div>
@@ -632,7 +662,7 @@ async function syPush(){if(!SY.key||!SY.dirty.size)return;const ks=[...SY.dirty]
   try{await syFetch("PUT",{changes});syMsg("Sincronizado agora")}catch(e){ks.forEach(k=>SY.dirty.add(k));if(e.message!=="401"&&e.message!=="503")syMsg("Sem internet: guardado aqui e envio depois");clearTimeout(SY.tm);SY.tm=setTimeout(syPush,20000)}}
 async function syPull(){if(!SY.key||SY.busy)return;SY.busy=true;
   try{const {state}=await syFetch("GET");let changed=false;
-    for(const [k,it] of Object.entries(state||{})){if(!/^(cfg|oab|cur|vis|vm|grifos|bnotas|d_|fin_|fast_|goal_|med_|vma_)/.test(k))continue;
+    for(const [k,it] of Object.entries(state||{})){if(!/^(cfg|oab|cur|vis|vm|rot|grifos|bnotas|d_|fin_|fast_|goal_|med_|vma_)/.test(k))continue;
       if(it.t>(SY.T[k]||0)){if(it.d)delete S[k];else S[k]=it.v;SY.T[k]=it.t;changed=true}}
     for(const k of Object.keys(S))if(!state[k]||(SY.T[k]||0)>state[k].t){if(!SY.T[k])SY.T[k]=1;SY.dirty.add(k)}
     lsSave();sySave();SY.ok=true;SY.last=Date.now();syMsg("Sincronizado agora");
@@ -741,7 +771,7 @@ addEventListener("pagehide",flush);
 const R={};
 const fillSel=(sel,list,v)=>{const e=$(sel),keep=v??e.value;e.innerHTML=list.map(s=>`<option>${esc(s)}</option>`).join("");if(list.includes(keep))e.value=keep};
 
-R.inicio=()=>{
+R.inicio=()=>{drawRot();
   const t=today(),c=cfg(),h=new Date().getHours();
   $("#hDate").textContent=longD(t);
   $("#hHi").textContent=(h<12?"Bom dia":h<18?"Boa tarde":"Boa noite")+", "+(c.name||"Maria");
@@ -951,7 +981,7 @@ $("#subjT").oninput=e=>setCfg("subj",e.target.value.split("\n").map(s=>s.trim())
 const backup=()=>JSON.stringify({app:"vida2027",v:1,at:new Date().toISOString(),data:S},null,1);
 $("#bkCopy").onclick=async()=>{try{await navigator.clipboard.writeText(backup());$("#bkMsg").textContent="Backup copiado. Cole num arquivo de notas ou mande para você mesma."}catch(e){$("#bkMsg").textContent="Não consegui copiar aqui. Use Baixar arquivo."}};
 $("#bkDown").onclick=async()=>{const dl=window.claude?.use?await window.claude.use("downloads").catch(()=>null):null;if(dl){try{await dl.save({filename:"minha-vida-2027-backup-"+today()+".json",data:backup()});$("#bkMsg").textContent="Arquivo salvo."}catch(e){$("#bkMsg").textContent="O download não foi feito. Use Copiar backup."}return}try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([backup()],{type:"application/json"}));a.download="minha-vida-2027-backup-"+today()+".json";document.body.append(a);a.click();a.remove();$("#bkMsg").textContent="Se o download não começou, use Copiar backup."}catch(e){$("#bkMsg").textContent="Download bloqueado aqui. Use Copiar backup."}};
-$("#bkIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const data=j.data||j;if(typeof data!=="object")throw 0;Object.entries(data).forEach(([k,v])=>{if(/^(cfg|oab|cur|vis|vm|grifos|bnotas|d_|fin_|fast_|goal_|med_)/.test(k))put(k,v)});$("#bkMsg").textContent="Backup restaurado.";renderAll()}catch(err){$("#bkMsg").textContent="Esse arquivo não parece um backup do app."}e.target.value=""};
+$("#bkIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const data=j.data||j;if(typeof data!=="object")throw 0;Object.entries(data).forEach(([k,v])=>{if(/^(cfg|oab|cur|vis|vm|rot|grifos|bnotas|d_|fin_|fast_|goal_|med_)/.test(k))put(k,v)});$("#bkMsg").textContent="Backup restaurado.";renderAll()}catch(err){$("#bkMsg").textContent="Esse arquivo não parece um backup do app."}e.target.value=""};
 document.getElementById("syGo").onclick=async()=>{const v=$("#syKey").value.trim();if(!v)return;SY.key=v;try{localStorage.setItem(LS+"-sync",v)}catch(e){};$("#syKey").value="";syMsg("Conectando…");await syPull();if(SY.ok&&!window.__syRun){window.__syRun=1;setInterval(()=>{if(!document.hidden)syPull()},60000);addEventListener("visibilitychange",()=>{if(!document.hidden)syPull();else syPush()})}};
 document.getElementById("syOff").onclick=()=>{SY.key=null;try{localStorage.removeItem(LS+"-sync")}catch(e){};syMsg("Sincronização desligada neste aparelho. Seus dados continuam aqui.")};
 function drawMe(){const n=cfg().name||"Maria";$("#meN").textContent=n;$("#avL").textContent=n.trim()[0]?.toUpperCase()||"M"}
@@ -1268,6 +1298,46 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#bv").hidden)bv
 function drawGrifos(){const G=S.grifos||{},N=S.bnotas||{},ks=Object.keys(G).sort((x,y)=>{const a=x.split("."),b=y.split(".");return (BIDX[a[0]]-BIDX[b[0]])||(a[1]-b[1])||(a[2]-b[2])});
   $("#gfN").textContent=ks.length?ks.length+" versículo"+(ks.length>1?"s":""):"";
   $("#gfL").innerHTML=ks.length?`<ul class="list">${ks.slice(0,200).map(k=>{const [c,ch,v]=k.split("."),g=G[k];return `<li style="align-items:flex-start"><a href="#" data-rd="${k}" style="text-decoration:none;flex:1"><b style="font-weight:500">${esc(BK[BIDX[c]][0])} ${ch}:${v}</b><br><span style="background:${HLC[g.c]};color:#171614;border-radius:3px;padding:0 3px">${esc(g.t)}</span>${N[k]?`<br><span class="sm mute">${esc(N[k])}</span>`:""}</a></li>`}).join("")}</ul>`:`<p class="empty">Abra um capítulo, toque nos versículos e escolha uma cor. Seus grifos aparecem aqui.</p>`}
+/* ===== Minha rotina ===== */
+const RDEF={
+ cf:[["06:00","","Acordar e se arrumar"],["06:30","07:50","Devocional"],["08:00","09:00","CrossFit"],["09:00","10:00","Café e banho"],["10:00","12:00","Estudo · manhã"],["12:00","13:30","Almoço"],["13:30","15:30","Estudo · tarde"],["15:30","16:00","Pausa"],["16:00","18:00","Estudo · tarde"],["18:00","19:00","Pausa e jantar"],["19:00","20:00","Caderno de erros"],["22:00","","Dormir"]],
+ hk:[["06:00","","Acordar e se arrumar"],["06:30","08:00","Devocional"],["09:00","10:00","Hyrox"],["10:00","11:00","Banho e café"],["11:00","12:30","Estudo · manhã"],["12:30","13:30","Almoço"],["13:30","15:30","Estudo · tarde"],["15:30","16:00","Pausa"],["16:00","18:00","Estudo · tarde"],["18:00","19:00","Pausa e jantar"],["19:00","20:00","Caderno de erros"],["22:00","","Dormir"]],
+ dom:[["06:00","","Acordar e se arrumar"],["06:30","","Devocional"],["10:00","12:00","Estudo · manhã"],["13:30","15:30","Estudo · tarde"],["16:00","17:30","Revisão da semana"]]};
+const RWD=["dom","cf","hk","cf","hk","cf","hk"];
+function rotTpl(){if(S.rot&&S.rot.w)return S.rot;const w={};for(let i=0;i<7;i++)w[i]=RDEF[RWD[i]].map(([h,f,t],k)=>({id:"r"+i+"_"+k,h,f,t,s:""}));return {w,d:[]}}
+let rtDay=null,rtEdit=null;
+function rotItems(d){const tpl=rotTpl(),wd=P(d).getDay(),o=day(d),rx=o.rx||{};
+  return [...(tpl.w[wd]||[]).map(x=>({...x,src:"w"})),...(tpl.d||[]).map(x=>({...x,src:"d"})),...(o.ri||[]).map(x=>({...x,src:"o"}))].filter(x=>!rx[x.id]).sort((a,b)=>a.h.localeCompare(b.h))}
+const RIC={estudo:'<path d="M4 5h7a3 3 0 013 3v11a2 2 0 00-2-2H4z"/><path d="M20 5h-6a3 3 0 00-3 3"/><path d="M20 5v12h-6"/>',treino:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',fe:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M12 8v6M9.5 10.5h5"/>',comida:'<path d="M5 9h12v4a6 6 0 01-12 0z"/><path d="M17 10h1.5a2 2 0 010 4H17M8 3v3M12 3v3"/>',sono:'<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',outro:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'};
+const rIcon=t=>{t=String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");return /estud|caderno|revis|aula|prova|simulad/.test(t)?"estudo":/crossfit|hyrox|treino|academia|corrida|cardio|muscula/.test(t)?"treino":/devoc|biblia|culto|ora|igreja|jejum/.test(t)?"fe":/cafe|almo|jant|lanche|comer/.test(t)?"comida":/dorm|sono/.test(t)?"sono":"outro"};
+function rotSub(x,d){if(x.s)return x.s;const od=odays.find(o=>o.d===d);if(od&&/^Estudo/.test(x.t)){const ses=od.items.filter(i=>i.sess);const k=/manh/i.test(x.t)?0:1;if(ses[k])return ses[k].t.replace(/<[^>]+>/g,"")}return x.f?"até "+x.f:""}
+function drawRot(){const t=today();if(!rtDay)rtDay=t;const mon=monday(t);
+  $("#rtW").innerHTML=Array.from({length:7},(_,i)=>{const d=addD(mon,i),n=rotItems(d).length;return `<button data-rtd="${d}" class="${d===rtDay?"on":""} ${d===t?"hj":""}"><small>${WD[P(d).getDay()]}</small><b>${P(d).getDate()}</b><i>${n} itens</i></button>`}).join("");
+  const it=rotItems(rtDay),dn=day(rtDay).rd||{},nowT=pad(new Date().getHours())+":"+pad(new Date().getMinutes());
+  let ag=-1;if(rtDay===t)it.forEach((x,i)=>{if(x.h<=nowT&&(!it[i+1]||it[i+1].h>nowT))ag=i});
+  $("#rtSub").textContent=(rtDay===t?"Hoje":longD(rtDay))+" · "+it.filter(x=>dn[x.id]).length+" de "+it.length+" feitos";
+  $("#rtL").innerHTML=it.map((x,i)=>{const f=!!dn[x.id],a=i===ag&&!f;return `<div class="rth">${esc(x.h)}${x.f?`<span>${esc(x.f)}</span>`:""}</div>
+   <div class="rtc ${f?"feito":""} ${a?"agora":""}" data-redit="${esc(x.id)}"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true">${RIC[rIcon(x.t)]}</svg></span><span class="rb"><b>${esc(x.t)}</b><span>${esc(rotSub(x,rtDay))}</span></span><button class="rk" data-rdone="${esc(x.id)}">${f?"Feito":a?"Agora":"Fazer"}</button></div>`}).join("")
+   +`<div></div><button class="rtadd" id="rtAddL">+ Incluir na rotina deste dia</button>`}
+function rtOpen(x){rtEdit=x||null;$("#rtForm").hidden=false;$("#rtFT").textContent=x?"Editar":"Novo item · "+longD(rtDay);
+  $("#rtH").value=x?x.h:"";$("#rtF").value=x?x.f:"";$("#rtT").value=x?x.t:"";$("#rtS").value=x?x.s:"";$("#rtR").value=x?x.src:"o";
+  $("#rtDel1").hidden=!x;$("#rtDelAll").hidden=!x||x.src==="o";$("#rtForm").scrollIntoView({block:"nearest"});$("#rtT").focus()}
+function rtRemove(tpl,x,d){if(x.src==="w"){const wd=P(d).getDay();tpl.w[wd]=tpl.w[wd].filter(y=>y.id!==x.id)}else if(x.src==="d")tpl.d=tpl.d.filter(y=>y.id!==x.id);else setDay(d,"ri",(day(d).ri||[]).filter(y=>y.id!==x.id))}
+$("#rtAddB").onclick=()=>rtOpen();
+$("#rtCancel").onclick=()=>{$("#rtForm").hidden=true};
+$("#rtSave").onclick=()=>{const h=$("#rtH").value,t=$("#rtT").value.trim();if(!h||!t){$("#rtT").focus();return}
+  const tpl=JSON.parse(JSON.stringify(rotTpl())),d=rtDay,wd=P(d).getDay(),rep=$("#rtR").value,id=rtEdit?rtEdit.id:"u"+uid();
+  if(rtEdit)rtRemove(tpl,rtEdit,d);
+  const it={id,h,f:$("#rtF").value,t,s:$("#rtS").value.trim()};
+  if(rep==="w"){tpl.w[wd]=[...(tpl.w[wd]||[]),it]}else if(rep==="d"){tpl.d=[...(tpl.d||[]),it]}else setDay(d,"ri",[...(day(d).ri||[]),it]);
+  put("rot",tpl);$("#rtForm").hidden=true;drawRot()};
+$("#rtDel1").onclick=()=>{const x=rtEdit;if(!x)return;if(x.src==="o"){const tpl=rotTpl();rtRemove(tpl,x,rtDay)}else setDay(rtDay,"rx",{...(day(rtDay).rx||{}),[x.id]:1});$("#rtForm").hidden=true;drawRot()};
+$("#rtDelAll").onclick=()=>{const x=rtEdit;if(!x)return;const tpl=JSON.parse(JSON.stringify(rotTpl()));rtRemove(tpl,x,rtDay);put("rot",tpl);$("#rtForm").hidden=true;drawRot()};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-rtd],[data-rdone],[data-redit],#rtAddL");if(!b)return;
+  if(b.dataset.rtd){rtDay=b.dataset.rtd;$("#rtForm").hidden=true;drawRot()}
+  else if(b.dataset.rdone){e.stopPropagation();const r={...(day(rtDay).rd||{})};if(r[b.dataset.rdone])delete r[b.dataset.rdone];else r[b.dataset.rdone]=1;setDay(rtDay,"rd",r);drawRot()}
+  else if(b.id==="rtAddL")rtOpen();
+  else if(b.dataset.redit){const x=rotItems(rtDay).find(y=>y.id===b.dataset.redit);if(x)rtOpen(x)}},true);
 function renderAll(){drawMe();navBadge();(R[cur]||R.inicio)()}
 try{history.scrollRestoration="manual"}catch(e){}
 drawMe();navBadge();route();scrollTo(0,0);
