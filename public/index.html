@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="THERIS">
-<meta name="theme-color" content="#f8ebe3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#171217" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbf4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#fbf4ef" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -1433,6 +1433,12 @@ input,select,textarea{background:light-dark(rgba(255,255,255,.7),rgba(255,255,25
 }
 .nav a.on{background:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.1))}
 @media(min-width:901px){.nav a.on svg{color:#e8632b}}
+</style>
+<style id="claro">
+:root,:root[data-theme]{color-scheme:light!important}
+body{background:linear-gradient(180deg,#fffaf6,#fdf1ea 55%,#fbeef3);background-attachment:fixed}
+.orbs,:root .orbs,:root:not([data-theme=light]) .orbs{opacity:.6!important}
+.orbs::after{mix-blend-mode:multiply!important;opacity:.1!important}
 </style>
 </body>
 </html>
