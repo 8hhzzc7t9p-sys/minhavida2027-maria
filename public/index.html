@@ -332,7 +332,7 @@ ul.items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
   <div id="oab-apostilas"><h2>Apostilas e questões por matéria</h2><p class="note">Cada módulo das Apostilas OAB, o dia em que ele entra no calendário e as questões da OAB sobre ele.</p><div class="subj" id="subj"></div></div>
   <div id="oab-vademecum">
     <h2>Vade Mecum</h2>
-    <p class="note">As leis, códigos e súmulas que caem na OAB, separados por matéria. "Texto oficial" abre a versão sempre atualizada no Planalto (ou no site da OAB e do STF). Em "Ir ao art." digite o número e a página abre no artigo. Marque o que já leu e guarde os artigos que mais caem, com grifo.</p>
+    <p class="note">As leis, códigos e súmulas que caem na OAB, separados por matéria. "Ler aqui" abre a lei dentro do app, com o texto oficial atualizado do Planalto, busca e "ir ao artigo". "Texto oficial" abre no site do Planalto (ou da OAB e do STF). Marque o que já leu e guarde os artigos que mais caem, com grifo.</p>
     <div class="vmtop"><label class="f">Buscar lei, código ou número<input id="vmQ" placeholder="Ex.: CDC, 8.112, Maria da Penha, alimentos"></label><span class="badge" id="vmCount"></span></div>
     <div class="panel" style="margin-bottom:14px">
       <h3>Meus artigos</h3>
@@ -531,6 +531,20 @@ ul.items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 </main>
 </div>
 
+<style>
+.lart{font-size:16px;line-height:1.7}
+.lart .lx{white-space:pre-line}
+.lart .lx b{font-weight:600}
+.lart mark{background:#fff08a;color:#171614;border-radius:3px}
+.lart .lp{font-size:12.5px;color:var(--mute)}
+#lv .ovh .row{width:100%}
+</style>
+<div class="ov" id="lv" hidden role="dialog" aria-modal="true" aria-labelledby="lvT">
+  <div class="ovh"><h2 id="lvT">Lei</h2><a class="btn gh sm" id="lvOf" href="#" target="_blank" rel="noopener">Texto oficial ↗</a><button type="button" class="btn sm" id="lvClose">Fechar</button>
+    <div class="row"><label class="f">Ir ao artigo<input id="lvA" placeholder="ex.: 5, 121-A" autocomplete="off"></label><label class="f">Buscar nesta lei<input id="lvQ" type="search" placeholder="palavra ou expressão" autocomplete="off"></label></div>
+    <span class="sc" id="lvSc"></span></div>
+  <div class="qlist" id="lvL"></div>
+</div>
 <div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ovT">
   <div class="ovh"><h2 id="ovT">Questões</h2><button type="button" class="btn gh sm" id="ovWrong">Só as que errei</button><button type="button" class="btn gh sm" id="ovReset">Refazer</button><button type="button" class="btn sm" id="ovClose">Fechar</button><span class="sc" id="ovSc"></span></div>
   <div class="qlist" id="ovL"></div>
@@ -1132,7 +1146,7 @@ function drawVM(){
   $("#vmBody").innerHTML=VM.map(([g,l])=>{const f=l.filter(x=>{tot++;if(st[x[0]])lidos++;return !q||norm(x[1]+" "+x[0]+" "+g).includes(q.replace(/\./g,""))});shown+=f.length;if(!f.length)return "";
     return `<div class="vmg"><h3>${esc(g)}</h3><div class="vml">${f.map(x=>{const L=VMI[x[0]],n=arts.filter(a=>a.l===x[0]).length,lido=!!st[x[0]];
       return `<div class="vmc ${lido?"lido":""}"><b>${esc(L.n)}</b><span class="n">${n?n+" artigo"+(n>1?"s":"")+" guardado"+(n>1?"s":""):L.pl?"Texto compilado no Planalto":"Texto oficial"}</span>
-      <div class="acts"><a href="${L.u}" target="_blank" rel="noopener">Texto oficial ↗</a>${L.pl?`<span class="go"><input aria-label="Número do artigo" placeholder="art." data-vgo="${x[0]}" inputmode="text"><button data-vgob="${x[0]}">Ir</button></span>`:""}<button class="lb ${lido?"on":""}" data-vlido="${x[0]}">${lido?"Lido":"Marcar lido"}</button></div></div>`}).join("")}</div></div>`}).join("")||`<p class="empty">Nada com esse nome. Tente o número da lei.</p>`;
+      <div class="acts"><a href="${L.u}" target="_blank" rel="noopener">Texto oficial ↗</a>${L.pl?`<button class="lb on" data-vread="${x[0]}">Ler aqui</button><span class="go"><input aria-label="Número do artigo" placeholder="art." data-vgo="${x[0]}" inputmode="text"><button data-vgob="${x[0]}">Ir</button></span>`:""}<button class="lb ${lido?"on":""}" data-vlido="${x[0]}">${lido?"Lido":"Marcar lido"}</button></div></div>`}).join("")}</div></div>`}).join("")||`<p class="empty">Nada com esse nome. Tente o número da lei.</p>`;
   $("#vmCount").textContent=`${lidos} de ${tot} lidos`;
   const sel=$("#vmaL"),keep=sel.value;if(!sel.options.length||sel.dataset.n!=tot){sel.innerHTML=VM.map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(x=>`<option value="${x[0]}">${esc(VMI[x[0]].n)}</option>`).join("")}</optgroup>`).join("");sel.dataset.n=tot;if(keep)sel.value=keep}
   const aq=norm(($("#vmaQ").value||"").trim());
@@ -1140,7 +1154,39 @@ function drawVM(){
   $("#vmaList").innerHTML=al.map(a=>{const L=VMI[a.l]||{n:a.l,u:"#"},an=vmArt(a.a);return `<div class="vma"><div class="hd" style="margin:0"><span><b style="font-weight:500">Art. ${esc(a.a)}</b> <span class="sm mute">· ${esc(L.n)}</span></span><span><a class="sm" href="${L.u}${L.pl&&an?"#"+an:""}" target="_blank" rel="noopener">abrir</a> <button class="xb" data-del="${a.k}" aria-label="Apagar artigo">×</button></span></div>${a.txt?`<div class="tx">${clean(a.txt)}</div>`:""}${a.nota?`<p class="sm" style="margin:2px 0;color:var(--acc)">${esc(a.nota)}</p>`:""}</div>`}).join("")||`<p class="empty">${arts.length?"Nenhum artigo com essa busca.":"Nenhum artigo guardado ainda."}</p>`;
 }
 $("#vmQ").addEventListener("input",drawVM);$("#vmaQ").addEventListener("input",drawVM);
-const vmGo=id=>{const i=document.querySelector(`[data-vgo="${id}"]`),an=vmArt(i?.value||"");const L=VMI[id];const a=document.createElement("a");a.href=L.u+(an?"#"+an:"");a.target="_blank";a.rel="noopener";document.body.append(a);a.click();a.remove()};
+/* leitor de leis dentro do app: o servidor do site busca o texto oficial no Planalto */
+const LV={id:null,arts:[],lim:60,pend:""},LCACHE={};
+const lvNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const lvArtN=v=>{const m=String(v||"").replace(/[º°]/g,"").replace(/^\s*art\.?\s*/i,"").replace(/\./g,"").match(/^\s*(adct\s*)?(\d+)\s*(?:-?\s*([a-z]))?\b/i);return m?{p:m[1]?"ADCT":"",n:m[2]+(m[3]?"-"+m[3].toUpperCase():"")}:null};
+async function abrirLei(id,art){const L=VMI[id];if(!L)return;
+  const ext=()=>{const a=document.createElement("a");const an=vmArt(art||"");a.href=L.u+(an&&L.pl?"#"+an:"");a.target="_blank";a.rel="noopener";document.body.append(a);a.click();a.remove()};
+  if(!L.pl||!/^https:$/.test(location.protocol)||(window.claude&&window.claude.use)){ext();return}
+  LV.id=id;LV.lim=60;$("#lvT").textContent=L.n;$("#lvOf").href=L.u;$("#lvA").value=art||"";$("#lvQ").value="";
+  $("#lv").hidden=false;document.body.style.overflow="hidden";$("#lv").scrollTop=0;
+  if(!LCACHE[id]){$("#lvSc").textContent="Buscando o texto oficial…";$("#lvL").innerHTML="";
+    try{const r=await fetch("/api/lei?u="+encodeURIComponent(L.u.slice(PL.length)));const d=await r.json();if(!r.ok||!d.arts)throw new Error(d.erro||"erro");LCACHE[id]=d.arts}
+    catch(e){$("#lvSc").textContent="";$("#lvL").innerHTML=`<p class="note">Não consegui abrir o texto agora. <a href="${L.u}" target="_blank" rel="noopener">Abrir no site do Planalto</a></p>`;return}}
+  if(LV.id!==id)return;LV.arts=LCACHE[id];lvDraw();if(art)setTimeout(()=>{const e=document.querySelector("#lvL .lart");if(e)e.scrollIntoView({block:"start"})},50)}
+function lvDraw(){const A=LV.arts,q=lvNorm($("#lvQ").value.trim()),an=lvArtN($("#lvA").value);let list,msg;
+  if(an){const i=A.findIndex(a=>a.n.toUpperCase()===an.n&&(an.p?a.p==="ADCT":!a.p));list=i<0?[]:A.slice(i,i+4).map((a,k)=>[a,i+k]);msg=i<0?`Não achei o art. ${an.n}${an.p?" do ADCT":""} nesta lei.`:`Art. ${an.n}${an.p?" do ADCT":""} e os seguintes`}
+  else if(q.length>=3){list=A.map((a,i)=>[a,i]).filter(([a])=>lvNorm(a.t).includes(q));msg=`${list.length} artigo${list.length===1?"":"s"} com “${$("#lvQ").value.trim()}”`+(list.length>80?" (mostrando 80)":"");list=list.slice(0,80)}
+  else{list=A.slice(0,LV.lim).map((a,i)=>[a,i]);msg=`${A.length} artigos · texto oficial atualizado do Planalto`}
+  $("#lvSc").textContent=msg;
+  const hl=t=>{let s=esc(t);if(q.length>=3){const raw=$("#lvQ").value.trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&");try{s=s.replace(new RegExp(raw,"gi"),m=>`<mark>${m}</mark>`)}catch(e){}}return s.replace(/^(Art\.[^\s]*\s*[^\s]*)/,"<b>$1</b>")};
+  $("#lvL").innerHTML=list.map(([a,i])=>`<div class="qc lart">${a.p?`<span class="lp">${esc(a.p)}</span>`:""}<div class="lx">${hl(a.t)}</div><div class="row" style="margin-top:8px"><button type="button" class="btn gh sm" data-lsave="${i}" style="flex:none">Guardar e grifar</button></div></div>`).join("")
+   +(!an&&q.length<3&&LV.lim<A.length?`<button type="button" class="btn gh" id="lvMore">Mostrar mais artigos</button>`:"")}
+let lvT=null;
+$("#lvA").addEventListener("input",()=>{$("#lvQ").value="";clearTimeout(lvT);lvT=setTimeout(lvDraw,250)});
+$("#lvQ").addEventListener("input",()=>{$("#lvA").value="";clearTimeout(lvT);lvT=setTimeout(lvDraw,300)});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.vread)abrirLei(b.dataset.vread,"");
+  else if(b.id==="lvClose"){$("#lv").hidden=true;document.body.style.overflow=""}
+  else if(b.id==="lvMore"){LV.lim+=100;lvDraw()}
+  else if(b.dataset.lsave!=null){const a=LV.arts[+b.dataset.lsave];if(!a)return;$("#vmaL").value=LV.id;$("#vmaA").value=(a.p?a.p+" ":"")+a.n;$("#vmaT").textContent=a.t;$("#lv").hidden=true;document.body.style.overflow="";
+    $("#vmaT").scrollIntoView({block:"center"});$("#vmaT").focus()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#lv").hidden){$("#lv").hidden=true;document.body.style.overflow=""}});
+const vmGo=id=>{const i=document.querySelector(`[data-vgo="${id}"]`);abrirLei(id,i?.value||"")};
+const vmGoOld=id=>{const i=document.querySelector(`[data-vgo="${id}"]`),an=vmArt(i?.value||"");const L=VMI[id];const a=document.createElement("a");a.href=L.u+(an?"#"+an:"");a.target="_blank";a.rel="noopener";document.body.append(a);a.click();a.remove()};
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.vgob)vmGo(d.vgob);
   else if(d.vlido){const st={...(S.vm||{})};if(st[d.vlido])delete st[d.vlido];else st[d.vlido]=today();put("vm",st);drawVM()}
