@@ -548,6 +548,14 @@ ul.items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 </div>
 <style>
 #bv .qlist{max-width:720px;gap:0}
+#bv .bvh{padding:8px 14px;gap:6px 8px;transition:transform .25s ease}
+#bv .bvh.esc{transform:translateY(-110%)}
+#bv .bvh h2{font-size:22px;flex:1 1 auto}
+.bvi{width:36px;height:36px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:17px;line-height:1;cursor:pointer;flex:none}
+.bvsel{display:flex;gap:6px;align-items:center;width:100%}
+.bvsel select{min-height:36px;padding:4px 10px;border-radius:12px;font-size:16px;flex:1 1 auto;width:auto}
+.bvsel select#bvC{flex:0 0 76px}
+.bvsel a{flex:none;font-size:13px;color:var(--mute);white-space:nowrap}
 .vs{margin:0;padding:1px 6px;border-radius:6px;cursor:pointer;font-family:Outfit,system-ui,sans-serif;font-weight:300;font-size:18px;line-height:1.65;letter-spacing:.005em}
 .vs sup{font-family:Outfit,sans-serif;font-weight:500;font-size:11px;color:var(--mute);margin-right:4px}
 .vs.hl{color:#171614}.vs.hl sup{color:#5b5550}
@@ -559,9 +567,8 @@ ul.items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .bvft{font-size:12.5px;color:var(--mute);padding:10px 8px 120px}
 </style>
 <div class="ov" id="bv" hidden role="dialog" aria-modal="true" aria-labelledby="bvT">
-  <div class="ovh"><h2 id="bvT">Bíblia</h2><button type="button" class="btn gh sm" id="bvPrev" aria-label="Capítulo anterior">‹</button><button type="button" class="btn gh sm" id="bvNext" aria-label="Próximo capítulo">›</button><button type="button" class="btn sm" id="bvClose">Fechar</button>
-    <div class="row" style="width:100%"><label class="f">Livro<select id="bvB"></select></label><label class="f" style="flex:0 1 110px">Capítulo<select id="bvC"></select></label></div>
-    <span class="sc">Toque nos versículos para grifar · <a id="bvCmp" href="#" target="_blank" rel="noopener">comparar na NVT ↗</a></span></div>
+  <div class="ovh bvh"><h2 id="bvT">Bíblia</h2><button type="button" class="bvi" id="bvPrev" aria-label="Capítulo anterior">‹</button><button type="button" class="bvi" id="bvNext" aria-label="Próximo capítulo">›</button><button type="button" class="bvi" id="bvClose" aria-label="Fechar">✕</button>
+    <div class="bvsel"><select id="bvB" aria-label="Livro"></select><select id="bvC" aria-label="Capítulo"></select><a id="bvCmp" href="#" target="_blank" rel="noopener">ARC ↗</a></div></div>
   <div class="qlist" id="bvL"></div>
 </div>
 <div id="bvTb" hidden>
@@ -1229,7 +1236,7 @@ async function abrirBiblia(code,c,v){const i=BIDX[code];if(i==null)return;BV.b=i
 async function bvDraw(){const b=BK[BV.b];$("#bvT").textContent=b[0]+" "+BV.c;
   $("#bvB").innerHTML=BK.map((x,i)=>`<option value="${i}" ${i===BV.b?"selected":""}>${esc(x[0])}</option>`).join("");
   $("#bvC").innerHTML=Array.from({length:b[2]},(_,k)=>`<option ${k+1===BV.c?"selected":""}>${k+1}</option>`).join("");
-  $("#bvCmp").href=bURL(b[1],BV.c);$("#bvCmp").textContent="comparar na "+cfg().ver+" ↗";
+  $("#bvCmp").href=bURL(b[1],BV.c);$("#bvCmp").textContent=cfg().ver+" ↗";$("#bvCmp").title="Comparar na "+cfg().ver;
   $("#bvL").innerHTML=`<p class="note">Carregando…</p>`;
   let d;try{d=await livro(BV.b)}catch(e){$("#bvL").innerHTML=`<p class="note">Não consegui abrir agora. <a href="${bURL(b[1],BV.c)}" target="_blank" rel="noopener">Abrir na ${cfg().ver}</a></p>`;return}
   const G=S.grifos||{},N=S.bnotas||{},vs=d.c[BV.c-1]||[];
@@ -1244,6 +1251,8 @@ function bvClose(){$("#bv").hidden=true;$("#bvTb").hidden=true;BV.sel.clear();do
 $("#bvL").addEventListener("click",e=>{const p=e.target.closest(".vs");if(!p)return;const v=+p.dataset.v;if(BV.sel.has(v)){BV.sel.delete(v);p.classList.remove("sel")}else{BV.sel.add(v);p.classList.add("sel")}bvTbShow()});
 $("#bvB").onchange=e=>{BV.b=+e.target.value;BV.c=1;BV.sel.clear();bvTbShow();bvDraw()};
 $("#bvC").onchange=e=>{BV.c=+e.target.value;BV.sel.clear();bvTbShow();bvDraw()};
+/* cabeçalho some ao descer e volta ao subir */
+{let y0=0;$("#bv").addEventListener("scroll",()=>{const y=$("#bv").scrollTop,hd=$("#bv .bvh");if(y<60||y<y0-6)hd.classList.remove("esc");else if(y>y0+6)hd.classList.add("esc");y0=y},{passive:true})}
 $("#bvPrev").onclick=()=>bvGo(-1);$("#bvNext").onclick=()=>bvGo(1);$("#bvClose").onclick=bvClose;
 $("#bvTb").addEventListener("mousedown",e=>{if(e.target.closest("button"))e.preventDefault()});
 $("#bvTb").addEventListener("click",async e=>{const btn=e.target.closest("[data-bc]");if(!btn)return;const a=btn.dataset.bc,b=BK[BV.b];
