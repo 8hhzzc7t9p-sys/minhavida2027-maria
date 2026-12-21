@@ -570,12 +570,24 @@ ul.items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .lart mark{background:#fff08a;color:#171614;border-radius:3px}
 .lart .lp{font-size:12.5px;color:var(--mute)}
 #lv .ovh .row{width:100%}
+.lart{cursor:pointer}.lart.sel{outline:2px solid var(--acc);outline-offset:-2px}
+.lart .mk{border-radius:3px;padding:1px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone;color:#171614}
+.lart .ul{text-decoration:underline;text-decoration-color:#e8632b;text-decoration-thickness:2px;text-underline-offset:4px}
+.lart .lgf{flex:none!important;font-size:12px;color:#e8632b;font-weight:500}
+#lvTb{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:45;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:10px;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+#lvTb[hidden]{display:none}#lvTb .tb{margin:0}
+#lvTbL{font-size:12.5px;color:var(--mute);padding:0 4px}
+#lvL{padding-bottom:160px}
 </style>
 <div class="ov" id="lv" hidden role="dialog" aria-modal="true" aria-labelledby="lvT">
   <div class="ovh"><h2 id="lvT">Lei</h2><a class="btn gh sm" id="lvOf" href="#" target="_blank" rel="noopener">Texto oficial ↗</a><button type="button" class="btn sm" id="lvClose">Fechar</button>
     <div class="row"><label class="f">Ir ao artigo<input id="lvA" placeholder="ex.: 5, 121-A" autocomplete="off"></label><label class="f">Buscar nesta lei<input id="lvQ" type="search" placeholder="palavra ou expressão" autocomplete="off"></label></div>
-    <span class="sc" id="lvSc"></span></div>
+    <span class="sc" id="lvSc"></span><button type="button" class="btn gh sm" id="lvOnly" style="flex:none">Meus grifos</button></div>
   <div class="qlist" id="lvL"></div>
+</div>
+<div id="lvTb" hidden>
+  <span id="lvTbL"></span>
+  <div class="tb"><button class="sw" data-lc="y" aria-label="Amarelo"><i style="background:#fff08a"></i></button><button class="sw" data-lc="p" aria-label="Rosa"><i style="background:#ffc2d4"></i></button><button class="sw" data-lc="g" aria-label="Verde"><i style="background:#c9f2a8"></i></button><button class="sw" data-lc="b" aria-label="Azul"><i style="background:#bfe2ff"></i></button><button data-lc="u"><u>Sublinhar</u></button><button data-lc="x">Tirar</button><button data-lc="c">Pronto</button></div>
 </div>
 <style>
 #bv .qlist{max-width:720px;gap:0}
@@ -669,7 +681,7 @@ async function syPush(){if(!SY.key||!SY.dirty.size)return;const ks=[...SY.dirty]
   try{await syFetch("PUT",{changes});syMsg("Sincronizado agora")}catch(e){ks.forEach(k=>SY.dirty.add(k));if(e.message!=="401"&&e.message!=="503")syMsg("Sem internet: guardado aqui e envio depois");clearTimeout(SY.tm);SY.tm=setTimeout(syPush,20000)}}
 async function syPull(){if(!SY.key||SY.busy)return;SY.busy=true;
   try{const {state}=await syFetch("GET");let changed=false;
-    for(const [k,it] of Object.entries(state||{})){if(!/^(cfg|oab|cur|vis|vm|rot|grifos|bnotas|d_|fin_|fast_|goal_|med_|vma_)/.test(k))continue;
+    for(const [k,it] of Object.entries(state||{})){if(!/^(cfg|oab|cur|vis|vm|rot|lgr|grifos|bnotas|d_|fin_|fast_|goal_|med_|vma_)/.test(k))continue;
       if(it.t>(SY.T[k]||0)){if(it.d)delete S[k];else S[k]=it.v;SY.T[k]=it.t;changed=true}}
     for(const k of Object.keys(S))if(!state[k]||(SY.T[k]||0)>state[k].t){if(!SY.T[k])SY.T[k]=1;SY.dirty.add(k)}
     lsSave();sySave();SY.ok=true;SY.last=Date.now();syMsg("Sincronizado agora");
@@ -988,7 +1000,7 @@ $("#subjT").oninput=e=>setCfg("subj",e.target.value.split("\n").map(s=>s.trim())
 const backup=()=>JSON.stringify({app:"vida2027",v:1,at:new Date().toISOString(),data:S},null,1);
 $("#bkCopy").onclick=async()=>{try{await navigator.clipboard.writeText(backup());$("#bkMsg").textContent="Backup copiado. Cole num arquivo de notas ou mande para você mesma."}catch(e){$("#bkMsg").textContent="Não consegui copiar aqui. Use Baixar arquivo."}};
 $("#bkDown").onclick=async()=>{const dl=window.claude?.use?await window.claude.use("downloads").catch(()=>null):null;if(dl){try{await dl.save({filename:"minha-vida-2027-backup-"+today()+".json",data:backup()});$("#bkMsg").textContent="Arquivo salvo."}catch(e){$("#bkMsg").textContent="O download não foi feito. Use Copiar backup."}return}try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([backup()],{type:"application/json"}));a.download="minha-vida-2027-backup-"+today()+".json";document.body.append(a);a.click();a.remove();$("#bkMsg").textContent="Se o download não começou, use Copiar backup."}catch(e){$("#bkMsg").textContent="Download bloqueado aqui. Use Copiar backup."}};
-$("#bkIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const data=j.data||j;if(typeof data!=="object")throw 0;Object.entries(data).forEach(([k,v])=>{if(/^(cfg|oab|cur|vis|vm|rot|grifos|bnotas|d_|fin_|fast_|goal_|med_)/.test(k))put(k,v)});$("#bkMsg").textContent="Backup restaurado.";renderAll()}catch(err){$("#bkMsg").textContent="Esse arquivo não parece um backup do app."}e.target.value=""};
+$("#bkIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const data=j.data||j;if(typeof data!=="object")throw 0;Object.entries(data).forEach(([k,v])=>{if(/^(cfg|oab|cur|vis|vm|rot|lgr|grifos|bnotas|d_|fin_|fast_|goal_|med_)/.test(k))put(k,v)});$("#bkMsg").textContent="Backup restaurado.";renderAll()}catch(err){$("#bkMsg").textContent="Esse arquivo não parece um backup do app."}e.target.value=""};
 document.getElementById("syGo").onclick=async()=>{const v=$("#syKey").value.trim();if(!v)return;SY.key=v;try{localStorage.setItem(LS+"-sync",v)}catch(e){};$("#syKey").value="";syMsg("Conectando…");await syPull();if(SY.ok&&!window.__syRun){window.__syRun=1;setInterval(()=>{if(!document.hidden)syPull()},60000);addEventListener("visibilitychange",()=>{if(!document.hidden)syPull();else syPush()})}};
 document.getElementById("syOff").onclick=()=>{SY.key=null;try{localStorage.removeItem(LS+"-sync")}catch(e){};syMsg("Sincronização desligada neste aparelho. Seus dados continuam aqui.")};
 function drawMe(){const n=cfg().name||"Maria";$("#meN").textContent=n;$("#avL").textContent=n.trim()[0]?.toUpperCase()||"M"}
@@ -1222,36 +1234,74 @@ function drawVM(){
 }
 $("#vmQ").addEventListener("input",drawVM);$("#vmaQ").addEventListener("input",drawVM);
 /* leitor de leis dentro do app: o servidor do site busca o texto oficial no Planalto */
-const LV={id:null,arts:[],lim:60,pend:""},LCACHE={};
+const LV={id:null,arts:[],lim:60,pend:"",sel:new Set(),rg:null,only:false,tbHold:0,lastSel:0},LCACHE={};
+const LHC={y:"#fff08a",p:"#ffc2d4",g:"#c9f2a8",b:"#bfe2ff"};
+const lvK=a=>(a.p||"")+"|"+a.n;
+const lvG=()=>((S.lgr||{})[LV.id])||{};
+function lvCut(l,s,e){const o=[];for(const m of l||[]){if(m.e<=s||m.s>=e){o.push(m);continue}if(m.s<s)o.push({...m,e:s});if(m.e>e)o.push({...m,s:e})}return o}
+function lvHTML(t,g,raw){const len=t.length,B=new Set([0,len]),H=(g&&g.h)||[],U=(g&&g.u)||[],Q=[];
+  const bm=t.match(/^(Art\.[^\s]*\s*[^\s]*)/),bl=bm?bm[1].length:0;B.add(bl);
+  if(raw&&raw.length>=3){try{const re=new RegExp(raw.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");let m;while((m=re.exec(t))&&Q.length<200){Q.push([m.index,m.index+m[0].length]);B.add(m.index);B.add(m.index+m[0].length);if(!m[0].length)re.lastIndex++}}catch(e){}}
+  [...H,...U].forEach(m=>{B.add(Math.max(0,Math.min(len,m.s)));B.add(Math.max(0,Math.min(len,m.e)))});
+  const P=[...B].sort((a,b)=>a-b);let o="";
+  for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(a===b)continue;let s=esc(t.slice(a,b));let c=null;H.forEach(m=>{if(m.s<=a&&m.e>=b)c=m.c});const u=U.some(m=>m.s<=a&&m.e>=b);
+    if(c||u)s=`<span class="${c?"mk":""} ${u?"ul":""}" ${c?`style="background:${LHC[c]}"`:""}>${s}</span>`;
+    if(Q.some(([x,y])=>x<=a&&y>=b))s=`<mark>${s}</mark>`;if(b<=bl)s=`<b>${s}</b>`;o+=s}return o}
+function lvSelR(){const s=getSelection();if($("#lv").hidden||!s.rangeCount||s.isCollapsed)return null;const r=s.getRangeAt(0),L=$("#lvL");if(!L.contains(r.commonAncestorContainer))return null;
+  const out=[];L.querySelectorAll(".lart").forEach(el=>{const x=el.querySelector(".lx");if(!x||!r.intersectsNode(x))return;const t=x.textContent,len=t.length;
+    const off=(node,o)=>{if(!x.contains(node))return null;const q=document.createRange();q.setStart(x,0);q.setEnd(node,o);return q.toString().length};
+    let a=off(r.startContainer,r.startOffset),b=off(r.endContainer,r.endOffset);if(a==null)a=0;if(b==null)b=len;a=Math.min(a,len);b=Math.min(b,len);
+    while(a<b&&/\s/.test(t[a]))a++;while(b>a&&/\s/.test(t[b-1]))b--;if(b>a)out.push({i:+el.dataset.li,s:a,e:b})});return out.length?out:null}
+function lvTbShow(){const tb=$("#lvTb");tb.hidden=$("#lv").hidden||(!LV.sel.size&&!LV.rg);
+  $("#lvTbL").textContent=LV.rg?"Trecho selecionado: escolha uma cor ou sublinhe":LV.sel.size?(LV.sel.size>1?LV.sel.size+" artigos inteiros":"Artigo inteiro")+" · para marcar só uma parte, segure e arraste sobre as palavras":""}
+document.addEventListener("selectionchange",()=>{if($("#lv").hidden)return;const rg=lvSelR();
+  if(rg){LV.rg=rg;LV.lastSel=Date.now();lvTbShow();return}
+  if(LV.rg){LV.lastSel=Date.now();setTimeout(()=>{if(Date.now()-LV.tbHold<1500)return;if(!lvSelR()&&LV.rg){LV.rg=null;lvTbShow()}},700)}});
 const lvNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const lvArtN=v=>{const m=String(v||"").replace(/[º°]/g,"").replace(/^\s*art\.?\s*/i,"").replace(/\./g,"").match(/^\s*(adct\s*)?(\d+)\s*(?:-?\s*([a-z]))?\b/i);return m?{p:m[1]?"ADCT":"",n:m[2]+(m[3]?"-"+m[3].toUpperCase():"")}:null};
 async function abrirLei(id,art){const L=VMI[id];if(!L)return;
   const ext=()=>{const a=document.createElement("a");const an=vmArt(art||"");a.href=L.u+(an&&L.pl?"#"+an:"");a.target="_blank";a.rel="noopener";document.body.append(a);a.click();a.remove()};
   if(!L.pl||!/^https:$/.test(location.protocol)||(window.claude&&window.claude.use)){ext();return}
-  LV.id=id;LV.lim=60;$("#lvT").textContent=L.n;$("#lvOf").href=L.u;$("#lvA").value=art||"";$("#lvQ").value="";
+  LV.id=id;LV.lim=60;LV.only=false;LV.sel.clear();LV.rg=null;lvTbShow();$("#lvT").textContent=L.n;$("#lvOf").href=L.u;$("#lvA").value=art||"";$("#lvQ").value="";
   $("#lv").hidden=false;document.body.style.overflow="hidden";$("#lv").scrollTop=0;
   if(!LCACHE[id]){$("#lvSc").textContent="Buscando o texto oficial…";$("#lvL").innerHTML="";
     try{const r=await fetch("/api/lei?u="+encodeURIComponent(L.u.slice(PL.length)));const d=await r.json();if(!r.ok||!d.arts)throw new Error(d.erro||"erro");LCACHE[id]=d.arts}
     catch(e){$("#lvSc").textContent="";$("#lvL").innerHTML=`<p class="note">Não consegui abrir o texto agora. <a href="${L.u}" target="_blank" rel="noopener">Abrir no site do Planalto</a></p>`;return}}
   if(LV.id!==id)return;LV.arts=LCACHE[id];lvDraw();if(art)setTimeout(()=>{const e=document.querySelector("#lvL .lart");if(e)e.scrollIntoView({block:"start"})},50)}
-function lvDraw(){const A=LV.arts,q=lvNorm($("#lvQ").value.trim()),an=lvArtN($("#lvA").value);let list,msg;
-  if(an){const i=A.findIndex(a=>a.n.toUpperCase()===an.n&&(an.p?a.p==="ADCT":!a.p));list=i<0?[]:A.slice(i,i+4).map((a,k)=>[a,i+k]);msg=i<0?`Não achei o art. ${an.n}${an.p?" do ADCT":""} nesta lei.`:`Art. ${an.n}${an.p?" do ADCT":""} e os seguintes`}
+function lvDraw(){const A=LV.arts,q=lvNorm($("#lvQ").value.trim()),an=lvArtN($("#lvA").value),G=lvG();let list,msg;
+  const nG=A.filter(a=>G[lvK(a)]).length;$("#lvOnly").textContent=LV.only?"Ver todos":"Meus grifos"+(nG?" ("+nG+")":"");
+  if(LV.only){list=A.map((a,i)=>[a,i]).filter(([a])=>G[lvK(a)]);msg=list.length?`${list.length} artigo${list.length===1?"":"s"} com grifo nesta lei`:"Você ainda não grifou nada nesta lei."}
+  else if(an){const i=A.findIndex(a=>a.n.toUpperCase()===an.n&&(an.p?a.p==="ADCT":!a.p));list=i<0?[]:A.slice(i,i+4).map((a,k)=>[a,i+k]);msg=i<0?`Não achei o art. ${an.n}${an.p?" do ADCT":""} nesta lei.`:`Art. ${an.n}${an.p?" do ADCT":""} e os seguintes`}
   else if(q.length>=3){list=A.map((a,i)=>[a,i]).filter(([a])=>lvNorm(a.t).includes(q));msg=`${list.length} artigo${list.length===1?"":"s"} com “${$("#lvQ").value.trim()}”`+(list.length>80?" (mostrando 80)":"");list=list.slice(0,80)}
   else{list=A.slice(0,LV.lim).map((a,i)=>[a,i]);msg=`${A.length} artigos · texto oficial atualizado do Planalto`}
   $("#lvSc").textContent=msg;
   const hl=t=>{let s=esc(t);if(q.length>=3){const raw=$("#lvQ").value.trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&");try{s=s.replace(new RegExp(raw,"gi"),m=>`<mark>${m}</mark>`)}catch(e){}}return s.replace(/^(Art\.[^\s]*\s*[^\s]*)/,"<b>$1</b>")};
-  $("#lvL").innerHTML=list.map(([a,i])=>`<div class="qc lart">${a.p?`<span class="lp">${esc(a.p)}</span>`:""}<div class="lx">${hl(a.t)}</div><div class="row" style="margin-top:8px"><button type="button" class="btn gh sm" data-lsave="${i}" style="flex:none">Guardar e grifar</button></div></div>`).join("")
-   +(!an&&q.length<3&&LV.lim<A.length?`<button type="button" class="btn gh" id="lvMore">Mostrar mais artigos</button>`:"")}
+  const raw=q.length>=3?$("#lvQ").value.trim():"";
+  $("#lvL").innerHTML=list.map(([a,i])=>`<div class="qc lart ${LV.sel.has(i)?"sel":""}" data-li="${i}">${a.p?`<span class="lp">${esc(a.p)}</span>`:""}<div class="lx">${lvHTML(a.t,G[lvK(a)],raw)}</div><div class="row" style="margin-top:8px;align-items:center"><button type="button" class="btn gh sm" data-lsave="${i}" style="flex:none">Copiar para Meus artigos</button>${G[lvK(a)]?`<span class="lgf">grifado</span>`:""}</div></div>`).join("")
+   +(!LV.only&&!an&&q.length<3&&LV.lim<A.length?`<button type="button" class="btn gh" id="lvMore">Mostrar mais artigos</button>`:"")}
 let lvT=null;
-$("#lvA").addEventListener("input",()=>{$("#lvQ").value="";clearTimeout(lvT);lvT=setTimeout(lvDraw,250)});
-$("#lvQ").addEventListener("input",()=>{$("#lvA").value="";clearTimeout(lvT);lvT=setTimeout(lvDraw,300)});
+$("#lvA").addEventListener("input",()=>{$("#lvQ").value="";LV.only=false;clearTimeout(lvT);lvT=setTimeout(lvDraw,250)});
+$("#lvQ").addEventListener("input",()=>{$("#lvA").value="";LV.only=false;clearTimeout(lvT);lvT=setTimeout(lvDraw,300)});
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.vread)abrirLei(b.dataset.vread,"");
-  else if(b.id==="lvClose"){$("#lv").hidden=true;document.body.style.overflow=""}
+  else if(b.id==="lvClose"){$("#lv").hidden=true;document.body.style.overflow="";LV.sel.clear();LV.rg=null;lvTbShow()}
+  else if(b.id==="lvOnly"){LV.only=!LV.only;if(LV.only){$("#lvA").value="";$("#lvQ").value=""}lvDraw();$("#lv").scrollTop=0}
   else if(b.id==="lvMore"){LV.lim+=100;lvDraw()}
   else if(b.dataset.lsave!=null){const a=LV.arts[+b.dataset.lsave];if(!a)return;$("#vmaL").value=LV.id;$("#vmaA").value=(a.p?a.p+" ":"")+a.n;$("#vmaT").textContent=a.t;$("#lv").hidden=true;document.body.style.overflow="";
     $("#vmaT").scrollIntoView({block:"center"});$("#vmaT").focus()}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#lv").hidden){$("#lv").hidden=true;document.body.style.overflow=""}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#lv").hidden){$("#lv").hidden=true;document.body.style.overflow="";LV.sel.clear();LV.rg=null;lvTbShow()}});
+$("#lvL").addEventListener("click",e=>{if(e.target.closest("button,a,input"))return;const el=e.target.closest(".lart");if(!el)return;if(LV.rg||Date.now()-LV.lastSel<600||!getSelection().isCollapsed)return;
+  const i=+el.dataset.li;if(LV.sel.has(i)){LV.sel.delete(i);el.classList.remove("sel")}else{LV.sel.add(i);el.classList.add("sel")}lvTbShow()});
+$("#lvTb").addEventListener("mousedown",e=>{if(e.target.closest("button"))e.preventDefault()});
+$("#lvTb").addEventListener("touchstart",()=>{LV.tbHold=Date.now()},{passive:true});
+$("#lvTb").addEventListener("click",e=>{const btn=e.target.closest("[data-lc]");if(!btn)return;const a=btn.dataset.lc;
+  if(a!=="c"){const all={...(S.lgr||{})},G={...(all[LV.id]||{})};
+    const items=LV.rg?LV.rg:[...LV.sel].map(i=>({i,s:0,e:(LV.arts[i]?.t||"").length}));
+    for(const r of items){const art=LV.arts[r.i];if(!art)continue;const k=lvK(art),g={...(G[k]||{}),t:art.t,n:art.n};g.h=[...(g.h||[])];g.u=[...(g.u||[])];
+      if(a==="x"){g.h=lvCut(g.h,r.s,r.e);g.u=lvCut(g.u,r.s,r.e)}else if(a==="u")g.u=[...lvCut(g.u,r.s,r.e),{s:r.s,e:r.e}];else g.h=[...lvCut(g.h,r.s,r.e),{s:r.s,e:r.e,c:a}];
+      if(!g.h.length&&!g.u.length)delete G[k];else G[k]=g}
+    if(Object.keys(G).length)all[LV.id]=G;else delete all[LV.id];put("lgr",all)}
+  LV.sel.clear();LV.rg=null;getSelection().removeAllRanges();lvTbShow();const y=$("#lv").scrollTop;lvDraw();$("#lv").scrollTop=y});
 const vmGo=id=>{const i=document.querySelector(`[data-vgo="${id}"]`);abrirLei(id,i?.value||"")};
 const vmGoOld=id=>{const i=document.querySelector(`[data-vgo="${id}"]`),an=vmArt(i?.value||"");const L=VMI[id];const a=document.createElement("a");a.href=L.u+(an?"#"+an:"");a.target="_blank";a.rel="noopener";document.body.append(a);a.click();a.remove()};
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
