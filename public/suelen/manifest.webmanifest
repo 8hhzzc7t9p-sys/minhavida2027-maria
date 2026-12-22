@@ -1,0 +1,29 @@
+{
+ "name": "THERIS",
+ "short_name": "THERIS",
+ "lang": "pt-BR",
+ "start_url": "/suelen/",
+ "scope": "/suelen/",
+ "display": "standalone",
+ "background_color": "#fbf4ef",
+ "theme_color": "#fbf4ef",
+ "icons": [
+  {
+   "src": "/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/icon-1024.png",
+   "sizes": "1024x1024",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ],
+ "id": "/suelen/"
+}
