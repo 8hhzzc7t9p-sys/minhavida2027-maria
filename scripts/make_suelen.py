@@ -53,7 +53,8 @@ h=h[:i]+'const SUG='+json.dumps([
 rep('placeholder="Quem eu quero ser no fim de 2027? Onde quero estar na carreira, na saúde, com Deus e com o dinheiro?"','placeholder="Quem eu quero ser no fim de 2027? Onde quero estar na saúde, com Deus, com o dinheiro e nos meus sonhos?"')
 # rotina genérica
 rep('const RWD=["dom","cf","hk","cf","hk","cf","hk"];','const RWD=["sd","sv","sv","sv","sv","sv","sb"];')
-rep('const RDEF={','const RDEF={sv:[["06:30","","Acordar"],["07:00","07:30","Devocional"],["12:00","13:00","Almoço"],["18:30","19:30","Treino"],["22:30","","Dormir"]],sb:[["08:00","","Acordar"],["08:30","09:00","Devocional"],["09:30","10:30","Treino"],["23:00","","Dormir"]],sd:[["08:00","","Acordar"],["08:30","09:00","Devocional"],["22:00","","Dormir"]],')
+rep('const RDEF={','const RDEF={sv:[],sb:[],sd:[],')
+rep('+`<div></div><button class="rtadd" id="rtAddL">+ Incluir na rotina deste dia</button>`','+(it.length?"":`<div></div><p class="sm mute" style="margin:4px 0">Sua rotina ainda está vazia. Inclua o que você faz neste dia, como treino, trabalho, devocional ou estudo, e escolha se repete toda semana ou todos os dias.</p>`)+`<div></div><button class="rtadd" id="rtAddL">+ Incluir na rotina deste dia</button>`')
 # caminhos a partir de /suelen/
 rep('fetch("biblia/"+(i+1)+".json")','fetch("/biblia/"+(i+1)+".json")')
 rep('navigator.serviceWorker.register("sw.js")','navigator.serviceWorker.register("/sw.js")')
