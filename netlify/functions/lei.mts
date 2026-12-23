@@ -36,7 +36,7 @@ function artigos(linhas: string[]) {
   const reArt = /^Art\.?\s*(\d+(?:\.\d+)*)\s*(?:[º°o](?=[\s.\-–]|$))?\s*(?:[-–]\s*([A-Z])\b)?/i;
   for (const l of linhas) {
     if (!titulo && /^(Constitui|Lei|Decreto|C[óo]digo)/i.test(l) && l.length < 160) titulo = l;
-    if (/^ATO DAS DISPOSI[ÇC][ÕO]ES CONSTITUCIONAIS TRANSIT[ÓO]RIAS/i.test(l)) { parte = "ADCT"; if (cur) arts.push(cur); cur = null; continue; }
+    if (/^ATO DAS DISPOSI[ÇC][ÕO]ES CONSTITUCIONAIS TRANSIT[ÓO]RIAS/i.test(l) && (arts.length > 0 || cur)) { parte = "ADCT"; if (cur) arts.push(cur); cur = null; continue; }
     const m = l.match(reArt);
     if (m) {
       if (cur) arts.push(cur);

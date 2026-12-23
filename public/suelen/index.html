@@ -1249,13 +1249,17 @@ document.addEventListener("selectionchange",()=>{if($("#lv").hidden)return;const
   if(LV.rg){LV.lastSel=Date.now();setTimeout(()=>{if(Date.now()-LV.tbHold<1500)return;if(!lvSelR()&&LV.rg){LV.rg=null;lvTbShow()}},700)}});
 const lvNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const lvArtN=v=>{const m=String(v||"").replace(/[º°]/g,"").replace(/^\s*art\.?\s*/i,"").replace(/\./g,"").match(/^\s*(adct\s*)?(\d+)\s*(?:-?\s*([a-z]))?\b/i);return m?{p:m[1]?"ADCT":"",n:m[2]+(m[3]?"-"+m[3].toUpperCase():"")}:null};
+function lvFixParte(id,arts){if(!arts.length||arts[0].p!=="ADCT")return arts;const k=arts.findIndex((a,i)=>i>0&&a.n==="1");if(k<1)return arts;
+  const fixed=arts.map((a,i)=>i<k?{n:a.n,t:a.t}:a);
+  const all=S.lgr||{},G=all[id];if(G){let mud=false;const N={...G};fixed.slice(0,k).forEach(a=>{const ok="ADCT|"+a.n,g=N[ok];if(g&&g.t===a.t){N["|"+a.n]=g;delete N[ok];mud=true}});if(mud)put("lgr",{...all,[id]:N})}
+  return fixed}
 async function abrirLei(id,art){const L=VMI[id];if(!L)return;
   const ext=()=>{const a=document.createElement("a");const an=vmArt(art||"");a.href=L.u+(an&&L.pl?"#"+an:"");a.target="_blank";a.rel="noopener";document.body.append(a);a.click();a.remove()};
   if(!L.pl||!/^https:$/.test(location.protocol)||(window.claude&&window.claude.use)){ext();return}
   LV.id=id;LV.lim=60;LV.only=false;LV.sel.clear();LV.rg=null;lvTbShow();$("#lvT").textContent=L.n;$("#lvOf").href=L.u;$("#lvA").value=art||"";$("#lvQ").value="";
   $("#lv").hidden=false;document.body.style.overflow="hidden";$("#lv").scrollTop=0;
   if(!LCACHE[id]){$("#lvSc").textContent="Buscando o texto oficial…";$("#lvL").innerHTML="";
-    try{const r=await fetch("/api/lei?u="+encodeURIComponent(L.u.slice(PL.length)));const d=await r.json();if(!r.ok||!d.arts)throw new Error(d.erro||"erro");LCACHE[id]=d.arts}
+    try{const r=await fetch("/api/lei?u="+encodeURIComponent(L.u.slice(PL.length)));const d=await r.json();if(!r.ok||!d.arts)throw new Error(d.erro||"erro");LCACHE[id]=lvFixParte(id,d.arts)}
     catch(e){$("#lvSc").textContent="";$("#lvL").innerHTML=`<p class="note">Não consegui abrir o texto agora. <a href="${L.u}" target="_blank" rel="noopener">Abrir no site do Planalto</a></p>`;return}}
   if(LV.id!==id)return;LV.arts=LCACHE[id];lvDraw();if(art)setTimeout(()=>{const e=document.querySelector("#lvL .lart");if(e)e.scrollIntoView({block:"start"})},50)}
 function lvDraw(){const A=LV.arts,q=lvNorm($("#lvQ").value.trim()),an=lvArtN($("#lvA").value),G=lvG();let list,msg;
